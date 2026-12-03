@@ -10,4 +10,5 @@ h2{font-size:1.2rem;margin:2.5rem 0 .5rem}
 p,li{color:var(--mut)}
 ul{padding-left:1.2rem}
 a{color:var(--fg)}
+.test{background:#ffd400;color:#000;text-align:center;font-size:.9rem;font-weight:600;padding:6px 16px}
 footer{border-top:1px solid var(--line);margin-top:4rem;padding-top:1.5rem;padding-bottom:3rem;font-size:.9rem;color:var(--mut)}
