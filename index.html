@@ -5,27 +5,174 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DRD – David Rieger Digital</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="DRD – David Rieger Digital: digitale Werkzeuge und Lösungen.">
+<meta name="description" content="DRD – David Rieger Digital entwickelt praxisnahe Software und digitale Lösungen für Handwerk, Bau und KMU. Testseite mit Platzhalter-Inhalten.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="test">Testseite – Inhalte sind Platzhalter</div>
-<header><img class="logo" src="logo.svg" alt="DRD"></header>
-<main>
-<h1>Digitale Werkzeuge, die Arbeit abnehmen.</h1>
-<p>DRD – David Rieger Digital entwickelt praxisnahe Software und digitale Lösungen für Handwerk, Bau und kleine und mittelständische Unternehmen (KMU).</p>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<div class="test" role="status">Testseite – Inhalte sind Platzhalter</div>
+<header class="site-header">
+  <div class="bar">
+    <a class="logo-link" href="#inhalt">
+      <img class="logo" src="logo.svg" alt="DRD" width="1000" height="450">
+      <span class="visually-hidden"> – zum Inhalt</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-open">Menü</span>
+      <span class="nav-toggle-close">Schließen</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#leistungen">Leistungen</a></li>
+        <li><a href="#ablauf">Ablauf</a></li>
+        <li><a href="#nutzen">Nutzen</a></li>
+        <li><a href="#ueber">Über DRD</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="inhalt">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Digitale Werkzeuge, die Arbeit abnehmen.</h1>
+      <p class="lead">DRD – David Rieger Digital entwickelt praxisnahe Software und digitale Lösungen für Handwerk, Bau und kleine und mittelständische Unternehmen (KMU).</p>
+      <div class="hero-actions">
+        <a class="btn" href="#leistungen">Leistungen ansehen</a>
+        <a class="btn btn-ghost" href="#kontakt">Kontakt aufnehmen</a>
+      </div>
+    </section>
 
-<h2>Leistungen</h2>
-<ul>
-<li>Digitale Baustellendokumentation bis zur Abrechnung</li>
-<li>Individuelle Werkzeuge und Automatisierung</li>
-<li>Bild-, Video- und Datenaufbereitung</li>
-</ul>
+    <section id="leistungen" aria-labelledby="leistungen-title">
+      <h2 id="leistungen-title">Leistungen</h2>
+      <p>Drei Schwerpunkte – jeweils als Werkzeug, das im Betrieb mitläuft.</p>
+      <ul class="cards">
+        <li class="card">
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect x="8" y="4.5" width="16" height="23"/>
+            <path d="M12 12h8M12 17h8M12 22h5"/>
+          </svg>
+          <div>
+            <h3>Digitale Baustellen&shy;dokumentation bis zur Abrechnung</h3>
+            <p>Erfassen und geordnet halten, sodass die Dokumentation bis zur Abrechnung nachvollziehbar bleibt.</p>
+          </div>
+        </li>
+        <li class="card">
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="16" r="3"/>
+            <circle cx="23" cy="8.5" r="3"/>
+            <circle cx="23" cy="23.5" r="3"/>
+            <path d="M10.8 14.8 20.2 9.6M10.8 17.2 20.2 22.4"/>
+          </svg>
+          <div>
+            <h3>Individuelle Werkzeuge und Automatisierung</h3>
+            <p>Kleine Programme und Abläufe, die wiederkehrende Arbeit abnehmen und zum bestehenden Betrieb passen.</p>
+          </div>
+        </li>
+        <li class="card">
+          <svg class="icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect x="4" y="8" width="15" height="16"/>
+            <path d="M19 13.5 27.5 9v14L19 18.5z"/>
+          </svg>
+          <div>
+            <h3>Bild-, Video- und Datenaufbereitung</h3>
+            <p>Aufnahmen und Daten so aufbereiten, dass sie geprüft, dokumentiert oder weitergegeben werden können.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
 
-<h2>Kontakt</h2>
-<p>Max Mustermann · <a href="mailto:muster@example.com">muster@example.com</a></p>
+    <section id="ablauf" aria-labelledby="ablauf-title">
+      <h2 id="ablauf-title">Ablauf</h2>
+      <p>So kann eine Zusammenarbeit aussehen. Umfang und Reihenfolge richten sich nach der Aufgabe.</p>
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <div>
+            <h3>Ausgangslage</h3>
+            <p>Welche Arbeit wiederholt sich, und was soll das Werkzeug konkret abnehmen.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <div>
+            <h3>Umsetzung</h3>
+            <p>Ein schlankes Werkzeug, angebunden an den Ablauf, der im Betrieb schon gilt.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <div>
+            <h3>Übergabe</h3>
+            <p>Einsetzen, nachschärfen und so übergeben, dass es im Alltag nutzbar ist.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="nutzen" aria-labelledby="nutzen-title">
+      <h2 id="nutzen-title">Was das bringt</h2>
+      <p>Drei Ansprüche an die Werkzeuge.</p>
+      <ul class="benefits">
+        <li>
+          <h3>Weniger Wiederholung</h3>
+          <p>Dieselbe Angabe nicht mehrfach abtippen.</p>
+        </li>
+        <li>
+          <h3>Geordnete Unterlagen</h3>
+          <p>Dokumentation, die sich wiederfinden lässt.</p>
+        </li>
+        <li>
+          <h3>Direkt nutzbar</h3>
+          <p>Bedienung, die zum Arbeitstag passt.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="ueber" aria-labelledby="ueber-title">
+      <h2 id="ueber-title">Über DRD</h2>
+      <p>DRD – David Rieger Digital entwickelt Software und digitale Lösungen für Handwerk, Bau und KMU. Im Mittelpunkt stehen praktische Werkzeuge, die konkrete Arbeit abnehmen.</p>
+      <p class="note">Diese Website ist eine Testseite. Beschrieben ist die Richtung der Arbeit. Namen und Kontaktdaten sind Platzhalter.</p>
+    </section>
+
+    <section id="kontakt" aria-labelledby="kontakt-title">
+      <h2 id="kontakt-title">Kontakt</h2>
+      <p>Max Mustermann · <a href="mailto:muster@example.com">muster@example.com</a></p>
+      <p class="note">Platzhalter – diese Adresse ist ein Beispiel und erreicht niemanden. Das Formular öffnet nur Ihr E-Mail-Programm und speichert nichts.</p>
+      <form id="kontakt-form" class="form" action="mailto:muster@example.com" method="post" enctype="text/plain" novalidate aria-describedby="form-hint">
+        <p class="note" id="form-hint">Alle Felder sind Pflichtfelder.</p>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="200" required aria-describedby="name-error">
+          <p id="name-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="email">E-Mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" maxlength="200" required aria-describedby="email-error">
+          <p id="email-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="nachricht">Nachricht</label>
+          <textarea id="nachricht" name="nachricht" rows="6" maxlength="4000" required aria-describedby="nachricht-error"></textarea>
+          <p id="nachricht-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit">E-Mail vorbereiten</button>
+        </div>
+        <p id="form-status" class="form-status" role="status"></p>
+      </form>
+      <noscript>
+        <p class="note">Ohne JavaScript schreiben Sie direkt an <a href="mailto:muster@example.com">muster@example.com</a>.</p>
+      </noscript>
+    </section>
+  </div>
 </main>
-<footer><a href="impressum.html">Impressum</a> · © 2026 David Rieger Digital</footer>
+<footer class="site-footer">
+  <div class="wrap">
+    <a href="impressum.html">Impressum</a> · © 2026 David Rieger Digital
+  </div>
+</footer>
+<script src="script.js"></script>
 </body>
 </html>
