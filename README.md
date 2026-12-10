@@ -1,6 +1,6 @@
 # drd.tools – Website
 
-Statische Website (nur HTML/CSS, kein Baukasten), läuft kostenlos über **GitHub Pages**.
+Statische Website (HTML, CSS und etwas JavaScript, kein Baukasten), läuft kostenlos über **GitHub Pages**.
 
 - Live: https://drd.tools
 - Repo: https://github.com/riegerno1-prog/drd.tools
@@ -12,7 +12,8 @@ Statische Website (nur HTML/CSS, kein Baukasten), läuft kostenlos über **GitHu
 |---|---|
 | `index.html` | Startseite |
 | `impressum.html` | Impressum (aktuell Musterangaben – Testseite) |
-| `style.css` | Design (hell/dunkel automatisch) |
+| `style.css` | Design (immer schwarz mit weißer Schrift) |
+| `script.js` | Menü und Kontaktformular (öffnet nur ein E-Mail-Programm) |
 | `logo.svg` | Logo |
 | `CNAME` | Domain für GitHub Pages – nicht löschen |
 
@@ -31,9 +32,10 @@ Nach ca. 1 Minute ist die Änderung online.
 
 ## Vor dem echten Start
 
-- Gelben Balken „Testseite“ aus `index.html` entfernen.
+- Gelben Balken „Testseite“ aus `index.html` und `impressum.html` entfernen.
 - Impressum mit echten Angaben füllen (ladungsfähige Anschrift, z. B. über einen Anschrift-Service, kein Postfach).
-- `<meta name="robots" content="noindex">` aus `index.html` entfernen, damit Google die Seite aufnimmt.
+- Platzhalter `muster@example.com` auf der Startseite, im Formular (`script.js`) und im Impressum durch die echte Adresse ersetzen.
+- `<meta name="robots" content="noindex">` aus `index.html` und `impressum.html` entfernen, damit Google die Seite aufnimmt.
 
 ## Domain & DNS (IONOS)
 

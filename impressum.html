@@ -3,23 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Impressum – DRD</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="Impressum von DRD – David Rieger Digital. Testseite, alle Angaben sind Platzhalter.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><a href="index.html"><img class="logo" src="logo.svg" alt="DRD"></a></header>
-<main>
-<h1>Impressum</h1>
-<p>Angaben gemäß § 5 DDG</p>
-<p><strong>Testseite – alle Angaben sind Platzhalter.</strong></p>
-<p>Max Mustermann<br>DRD – Musterfirma<br>Musterstraße 1<br>12345 Musterstadt</p>
-<h2>Kontakt</h2>
-<p>E-Mail: muster@example.com<br>Telefon: 0123 456789</p>
-<h2>Umsatzsteuer</h2>
-<p>USt-IdNr.: DE000000000 (Muster)</p>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<div class="test" role="status">Testseite – Inhalte sind Platzhalter</div>
+<header class="site-header">
+  <div class="bar">
+    <a class="logo-link" href="index.html">
+      <img class="logo" src="logo.svg" alt="DRD – Startseite" width="1000" height="450">
+    </a>
+    <nav class="site-nav" aria-label="Seiten">
+      <ul>
+        <li><a href="index.html">Startseite</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="inhalt">
+  <div class="wrap">
+    <h1>Impressum</h1>
+    <p>Angaben gemäß § 5 DDG</p>
+    <p><strong>Testseite – alle Angaben sind Platzhalter.</strong></p>
+    <p>Max Mustermann<br>DRD – Musterfirma<br>Musterstraße 1<br>12345 Musterstadt</p>
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:muster@example.com">muster@example.com</a><br>Telefon: 0123 456789</p>
+    <h2>Umsatzsteuer</h2>
+    <p>USt-IdNr.: DE000000000 (Muster)</p>
+  </div>
 </main>
-<footer><a href="index.html">Startseite</a></footer>
+<footer class="site-footer">
+  <div class="wrap">
+    <a href="index.html">Startseite</a> · © 2026 David Rieger Digital
+  </div>
+</footer>
 </body>
 </html>
