@@ -12,7 +12,7 @@ Statische Website (HTML, CSS und etwas JavaScript, kein Baukasten), läuft koste
 |---|---|
 | `index.html` | Startseite |
 | `impressum.html` | Impressum (aktuell Musterangaben – Testseite) |
-| `style.css` | Design (hell/dunkel automatisch) |
+| `style.css` | Design (immer schwarz mit weißer Schrift) |
 | `script.js` | Menü und Kontaktformular (öffnet nur ein E-Mail-Programm) |
 | `logo.svg` | Logo |
 | `CNAME` | Domain für GitHub Pages – nicht löschen |

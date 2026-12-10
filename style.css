@@ -1,23 +1,13 @@
 :root {
-  --bg: #fff;
-  --fg: #000;
-  --mut: #555;
-  --line: #e5e5e5;
-  --err: #8d1d1d;
-  color-scheme: light;
+  --bg: #000;
+  --fg: #fff;
+  --mut: #aaa;
+  --line: #2a2a2a;
+  --err: #ffb4b4;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000;
-    --fg: #fff;
-    --mut: #aaa;
-    --line: #2a2a2a;
-    --err: #ffb4b4;
-    color-scheme: dark;
-  }
-  .logo { filter: invert(1); }
-}
+.logo { filter: invert(1); }
 
 * { box-sizing: border-box; }
 
