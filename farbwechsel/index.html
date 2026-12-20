@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farbwechsel Sidewinder X2 – DRD</title>
+<title>Farbwechsel für den 3D-Druck – DRD</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Browser-Tool: Farbwechsel in Cura-G-Code für den Artillery Sidewinder X2 einfügen.">
+<meta name="description" content="Browser-Tool: Farbwechsel in Cura-G-Code einfügen, für Drucker mit Marlin-Firmware wie den Artillery Sidewinder X2.">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <style>
 :root{
@@ -27,6 +27,14 @@ header{display:flex;align-items:baseline;gap:24px;padding:16px 28px 12px;flex-wr
 h1{font-size:26px;font-weight:700;margin:0;letter-spacing:-.01em}
 h2{font-size:20px;font-weight:700;margin:0 0 10px}
 #version{color:var(--soft);margin-left:-12px}
+#druckerWahl{flex-basis:100%;color:var(--soft)}
+#druckerWahl summary{cursor:pointer;width:max-content;max-width:100%}
+#druckerWahl summary b{color:var(--ink);font-weight:600}
+#druckerWahl .felder{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:10px;padding:14px 16px;background:var(--panel);border-radius:4px;color:var(--ink)}
+#druckerWahl label{display:grid;gap:4px;font-size:15px;color:var(--soft)}
+#druckerWahl select,#druckerWahl input{padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--plate)}
+#druckerWahl input{width:84px;text-align:right}
+#druckerWahl p{margin:2px 0 0;flex-basis:100%;font-size:15px;color:var(--soft);max-width:70ch}
 #heim{text-decoration:none;color:var(--soft);border:0;width:100%}
 #datei{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
 .leise{background:none;border:0;border-bottom:1px solid currentColor;padding:2px 0;color:var(--ink)}
@@ -114,9 +122,20 @@ footer.wartet .leise{color:var(--wait-ink)}
 <header>
   <a class="leise" id="heim" href="../">← drd.tools</a>
   <h1>Farbwechsel</h1>
-  <span id="version">Version 7</span>
+  <span id="version">Version 8</span>
   <span id="datei"></span>
   <button class="leise" id="andere" hidden>Andere Datei</button>
+  <details id="druckerWahl">
+    <summary>Drucker: <b id="druckerName"></b></summary>
+    <div class="felder">
+      <label>Modell<select id="dModell"></select></label>
+      <label>Breite (X, mm)<input type="number" id="dBreite" min="50" max="1000" step="1"></label>
+      <label>Tiefe (Y, mm)<input type="number" id="dTiefe" min="50" max="1000" step="1"></label>
+      <label>Höhe (Z, mm)<input type="number" id="dHoehe" min="50" max="1000" step="1"></label>
+      <label>USB-Baudrate<select id="dBaud"><option>115200</option><option>250000</option></select></label>
+      <p>Geht mit Druckern mit Marlin-Firmware, die bei <code>M0</code> anhalten und auf <code>M108</code> weitermachen. Der G-Code muss aus Cura kommen. Klipper, Bambu und Prusa werden nicht unterstützt. Am besten den Drucker wählen, bevor du die Datei lädst.</p>
+    </div>
+  </details>
 </header>
 
 <main>
@@ -189,7 +208,14 @@ footer.wartet .leise{color:var(--wait-ink)}
 <script>
 "use strict";
 /* ---------- Rechenteil: ohne Oberfläche, einzeln testbar ---------- */
-const X2 = {breite:300, tiefe:300, hoehe:400, rand:5};
+/* Druckraum des gewählten Druckers (Name X2 bleibt, Standard ist der Sidewinder X2) */
+const X2 = {breite:300, tiefe:300, hoehe:400, rand:5, baud:115200};
+const DRUCKER = [
+  ["Artillery Sidewinder X2",300,300,400],["Artillery Sidewinder X1",300,300,400],["Artillery Genius / Genius Pro",220,220,250],
+  ["Artillery Sidewinder X3 Pro",300,300,400],["Creality Ender-3 / V2 / Pro",220,220,250],["Creality Ender-3 S1",220,220,270],
+  ["Creality Ender-5",220,220,300],["Creality CR-10",300,300,400],["Anycubic Kobra",220,220,250],["Anycubic Vyper",245,245,260],
+  ["Elegoo Neptune 3",220,220,280],["Eigener Drucker",220,220,250]];
+let DRUCKER_NAME = DRUCKER[0][0];
 const zahl = n => String(+n.toFixed(5));
 
 function zerlege(zeile){
@@ -707,7 +733,7 @@ $("test").onclick=async()=>{ try{ await sichern(kurztest(),"Kurztest_Weiter.gcod
 /* ---------- Drucker über USB ---------- */
 const LAGEN={
   ohne:["Weiter-Knopf geht in diesem Browser nicht","Öffne diese Datei mit Microsoft Edge oder Chrome, dann kannst du den Drucker verbinden.",null],
-  getrennt:["Drucker nicht verbunden","USB-Kabel dran und Cura geschlossen? Dann verbinden und COM3 auswählen.","Mit Drucker verbinden"],
+  getrennt:["Drucker nicht verbunden","USB-Kabel dran und Cura geschlossen? Dann verbinden und den Anschluss des Druckers auswählen (meist COM3 oder höher).","Mit Drucker verbinden"],
   bereit:["Drucker verbunden","Zum Drucken auf „Direkt über USB drucken“ klicken. Druckst du vom Stick, starte am Display und lass dieses Fenster offen.",null],
   WARTET:["Farbwechsel {k} von {n}: Der Drucker wartet","Nimm dir Zeit. Wenn du da bist, heizt er die Düse wieder auf.","Düse aufheizen"],
   HEIZT:["Düse heizt auf","Leg schon mal das neue Filament bereit.",null],
@@ -737,7 +763,7 @@ function zeigeLage(l,d,zusatz){
   $("drucker").classList.toggle("wartet",WARTEND.includes(l)); $("naechste").style.background=d?.farbe||""; $("naechste").hidden=!d?.farbe;
   $("test").hidden=!["getrennt","bereit","TESTGUT","ohne"].includes(l);
   $("anhalten").hidden=!sender||!["LAEUFT","START","DRUCKT"].includes(l); $("abbrechen").hidden=!sender; $("abbrechen").textContent="Abbrechen"; $("balken").hidden=!sender; if(sender) fortschritt(); knopfDirekt();
-  document.title=(WARTEND.includes(l)?"● Drucker wartet, ":"")+"Farbwechsel Sidewinder X2";
+  document.title=(WARTEND.includes(l)?"● Drucker wartet, ":"")+"Farbwechsel "+DRUCKER_NAME;
   if(neu&&(l==="WARTET"||l==="WECHSELN")) ton();
 }
 function ton(){ try{const a=new AudioContext(); [0,.22].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain(); o.frequency.value=i?880:660; g.gain.setValueAtTime(.15,a.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2); o.connect(g).connect(a.destination); o.start(a.currentTime+t); o.stop(a.currentTime+t+.21);}); setTimeout(()=>a.close(),900);}catch(e){} }
@@ -753,7 +779,7 @@ function lageAus(z){
 }
 async function verbinden(){
   try{
-    port=await navigator.serial.requestPort(); await port.open({baudRate:115200}); schreiber=port.writable.getWriter(); zeigeLage("bereit");
+    port=await navigator.serial.requestPort(); await port.open({baudRate:X2.baud}); schreiber=port.writable.getWriter(); zeigeLage("bereit");
     const leser=port.readable.getReader(),dek=new TextDecoder(); let rest="";
     try{ for(;;){const {value,done}=await leser.read(); if(done) break; rest+=dek.decode(value,{stream:true}); const t=rest.split(/\r?\n/); rest=t.pop(); t.forEach(empfangen);} }finally{ leser.releaseLock(); }
     trennen("Verbindung beendet. Verbinde neu.");
@@ -764,7 +790,7 @@ function knopfDirekt(){ const b=$("direkt"); b.disabled=!datei||!!sender; b.text
 function fortschritt(){ if(!sender) return; const a=sender.gesamt?sender.fertig/sender.gesamt:0; $("balken").value=a;
   if(lage==="LAEUFT"||lage==="START"||lage==="DRUCKT"||lage==="HEIZT"||lage==="KUEHLT"){ const s=sender.schicht, warm=lage==="HEIZT"||lage==="KUEHLT", n=datei.schichten.length; $("lage").querySelector("strong").textContent=warm?LAGEN[lage][0]:s?`Druckt Schicht ${s} von ${n}`:LAGEN.START[0]; $("lage").querySelector("span").textContent=(s&&!warm?`${Math.floor(a*100)} % gesendet. `:"")+waerme; } }
 $("direkt").onclick=async()=>{ if(!datei||sender) return; if(!("serial" in navigator)) return melde("Direkt drucken geht nur in Microsoft Edge oder Chrome. Öffne das Programm dort.","schlecht");
-  if(!schreiber){ verbinden(); return melde("Verbinde zuerst den Drucker (COM3). Danach noch mal auf „Direkt über USB drucken“."); }
+  if(!schreiber){ verbinden(); return melde("Verbinde zuerst den Drucker. Danach noch mal auf „Direkt über USB drucken“."); }
   const e=plane(datei,plan).folge.find(f=>f.a.teil>=0), viele=datei.teile.length>1, farbe=farbeAb(0,e?e.a:{teil:-1});
   $("vorFilament").textContent=""; const q=document.createElement("i"); q.style.cssText=`display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:${farbe};vertical-align:-3px;margin-right:8px`; $("vorFilament").append(q,`Diese Farbe ist eingelegt: ${viele?kurz(datei.teile[e.a.teil]):"die Startfarbe"}, Düse ${Math.round(gradVon(farbe))} °C${datei.bett?`, Bett ${plan.bett} °C`:""}.`);
   const k=[...$("vorStart").querySelectorAll("input")]; k.forEach(x=>{x.checked=false; x.onchange=()=>$("vorLos").disabled=!k.every(y=>y.checked);}); $("vorLos").disabled=true; $("vorStart").showModal(); };
@@ -789,6 +815,27 @@ $("weiter").onclick=async()=>{ if(gesperrt) return; if(lage==="getrennt") return
 };
 addEventListener("beforeunload",e=>{ if(sender||WARTEND.includes(lage)) e.preventDefault(); });
 zeigeLage("serial" in navigator?"getrennt":"ohne"); if(lage==="getrennt") zeigeLage("getrennt");
+/* ---------- Druckerauswahl ---------- */
+(()=>{
+  const sel=$("dModell"), f={breite:$("dBreite"),tiefe:$("dTiefe"),hoehe:$("dHoehe")};
+  for(const [n] of DRUCKER){ const o=document.createElement("option"); o.textContent=n; sel.append(o); }
+  let g={}; try{ g=JSON.parse(localStorage.getItem("farbwechsel.drucker")||"{}"); }catch(e){}
+  const setze=(w,sichern)=>{
+    Object.assign(X2,{breite:+w.breite||300,tiefe:+w.tiefe||300,hoehe:+w.hoehe||400,baud:+w.baud||115200});
+    DRUCKER_NAME=w.name||DRUCKER[0][0];
+    sel.value=DRUCKER.some(d=>d[0]===DRUCKER_NAME)?DRUCKER_NAME:"Eigener Drucker";
+    for(const k in f) f[k].value=X2[k]; $("dBaud").value=String(X2.baud);
+    $("druckerName").textContent=`${DRUCKER_NAME}, ${X2.breite} × ${X2.tiefe} × ${X2.hoehe} mm`;
+    document.title=document.title.replace(/Farbwechsel .*$/,"Farbwechsel "+DRUCKER_NAME);
+    if(sichern) try{ localStorage.setItem("farbwechsel.drucker",JSON.stringify({name:DRUCKER_NAME,...X2})); }catch(e){}
+    mal();
+  };
+  setze({name:g.name,breite:g.breite??300,tiefe:g.tiefe??300,hoehe:g.hoehe??400,baud:g.baud});
+  sel.onchange=()=>{ const d=DRUCKER.find(d=>d[0]===sel.value); setze({name:d[0],breite:d[1],tiefe:d[2],hoehe:d[3],baud:X2.baud},true); };
+  const eigen=()=>setze({name:"Eigener Drucker",breite:f.breite.value,tiefe:f.tiefe.value,hoehe:f.hoehe.value,baud:X2.baud},true);
+  for(const k in f) f[k].onchange=eigen;
+  $("dBaud").onchange=()=>setze({name:DRUCKER_NAME,...X2,baud:$("dBaud").value},true);
+})();
 })();
 </script>
 </body>
