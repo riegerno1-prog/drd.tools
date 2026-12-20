@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farbwechsel Sidewinder X2 – DRD</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Browser-Tool: Farbwechsel in Cura-G-Code für den Artillery Sidewinder X2 einfügen.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --plate:#dbe3e7; --panel:#f5f8f9; --ink:#15242c; --soft:#51646f; --line:#b3c0c7;
+  --go:#08744a; --go-ink:#ffffff; --wait:#f2b632; --wait-ink:#2b2000; --bad:#a3271d; --grid:#c9d4d9;
+}
+@media (prefers-color-scheme:dark){:root{
+  --plate:#43545d; --panel:#2b3941; --ink:#eef4f5; --soft:#c3d0d6; --line:#657983;
+  --go:#3dbb85; --go-ink:#06251a; --wait:#f2b632; --wait-ink:#2b2000; --bad:#ffb3a8; --grid:#50636d;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plate);color:var(--ink);font:400 17px/1.45 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;display:flex;flex-direction:column;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+header{display:flex;align-items:baseline;gap:24px;padding:16px 28px 12px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:700;margin:0 0 10px}
+#version{color:var(--soft);margin-left:-12px}
+#heim{text-decoration:none;color:var(--soft);border:0;width:100%}
+#datei{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
+.leise{background:none;border:0;border-bottom:1px solid currentColor;padding:2px 0;color:var(--ink)}
+main{flex:1 0 auto;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+
+/* Start */
+#start{margin:12px 28px 28px;min-height:52vh;flex:1;border:2px dashed var(--line);display:grid;place-content:center;justify-items:start;gap:14px;padding:32px}
+#start.drueber{border-color:var(--go);border-style:solid}
+#start p{margin:0;max-width:46ch}
+#start .gross{font-size:38px;line-height:1.1;font-weight:700;max-width:18ch}
+.stapel{display:grid;gap:3px;width:260px;margin-bottom:10px}
+.stapel i{height:9px;border-radius:5px;display:block}
+
+/* Arbeit */
+#arbeit{display:grid;grid-template-columns:minmax(250px,1fr) minmax(300px,1.35fr) minmax(310px,370px);gap:28px;padding:4px 28px 24px;align-items:start}
+figure{margin:0}
+figcaption{color:var(--soft);margin-bottom:8px}
+canvas{display:block;width:100%;touch-action:none}
+#stapel{height:min(56vh,520px);cursor:pointer}
+#oben{aspect-ratio:1;max-height:min(56vh,520px)}
+.wahl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:14px}
+.wahl button{width:38px;height:38px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font-size:20px;line-height:1}
+input[type=range]{width:100%;accent-color:var(--go)}
+#info{margin:10px 0 0;min-height:3em}
+#oben{cursor:crosshair}
+#tipp{margin:14px 0 0;max-width:56ch}
+#tipp.schlecht{color:var(--bad)}
+.zwei{display:grid;gap:4px;justify-items:end}
+#bettFeld{grid-template-columns:1fr auto;margin:-18px 0 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+#bettFeld .grad input{width:66px;padding:5px 6px}
+#bettFeld small{display:block;color:var(--soft);font-size:15px}
+.grad{display:flex;align-items:center;gap:5px}
+.grad input{width:66px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--plate);text-align:right}
+li.aktiv{box-shadow:inset 4px 0 0 var(--ink);padding-left:12px}
+#summe{margin:14px 0 18px}
+#weitere,#zurueck{display:block;margin:0 0 16px}
+#info strong{font-size:22px;display:block}
+aside{background:var(--panel);padding:20px 20px 22px;border-radius:4px}
+.haupt{display:block;width:100%;border:0;border-radius:4px;padding:13px 16px;font-weight:700;background:var(--ink);color:var(--panel);text-align:center}
+.haupt.los{background:var(--go);color:var(--go-ink)}
+ol{list-style:none;margin:18px 0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li>div{min-width:0;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft);font-size:15px}
+input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:4px;background:none}
+details{margin:0 0 18px}
+summary{cursor:pointer}
+.feld{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-top:10px}
+.feld input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:var(--plate)}
+.feld input[type=checkbox]{justify-self:end;width:22px;height:22px;accent-color:var(--go)}
+.hinweis{overflow-wrap:anywhere;margin:12px 0 0;padding-left:12px;border-left:4px solid var(--wait)}
+.hinweis.schlecht{border-color:var(--bad)}
+.hinweis.gut{border-color:var(--go)}
+
+dialog{border:0;border-radius:4px;background:var(--panel);color:var(--ink);padding:26px 28px;max-width:520px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(10,20,26,.55)}
+dialog label{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+dialog input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--go)}
+dialog p{margin:0 0 14px}
+.reihe{display:flex;gap:22px;align-items:center;justify-content:flex-end;margin-top:20px}
+.reihe .haupt{width:auto;min-width:190px}
+#speichern{margin-bottom:10px}
+#direkt{background:none;border:2px solid var(--go);color:var(--ink);padding:11px 14px}
+progress{width:100%;height:10px;margin-top:8px;accent-color:var(--go);display:block}
+
+/* Drucker */
+footer{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:16px 28px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
+footer.wartet{background:var(--wait);color:var(--wait-ink);border-color:var(--wait)}
+footer:has(#naechste[hidden]){grid-template-columns:1fr auto}
+#naechste{width:46px;height:46px;border-radius:50%;border:6px solid var(--line);background:var(--panel)}
+footer.wartet #naechste{border-color:var(--wait-ink)}
+#lage strong{display:block;font-size:20px}
+#lage span{display:block;max-width:80ch}
+#knoepfe{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#knoepfe .haupt{width:auto;min-width:210px}
+footer.wartet .haupt{background:var(--wait-ink);color:#fff;font-size:20px;padding:17px 26px}
+footer.wartet .leise{color:var(--wait-ink)}
+@media (max-width:1060px){#arbeit{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}}
+@media (max-width:680px){#arbeit{grid-template-columns:1fr;padding:4px 16px 20px}header{padding:14px 16px 8px}#start{margin:8px 16px 20px}#start .gross{font-size:30px}
+  footer{grid-template-columns:auto 1fr;padding:14px 16px}footer:has(#naechste[hidden]){grid-template-columns:1fr}#knoepfe{grid-column:1/-1;justify-content:stretch}#knoepfe .haupt{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="leise" id="heim" href="../">← drd.tools</a>
+  <h1>Farbwechsel</h1>
+  <span id="version">Version 7</span>
+  <span id="datei"></span>
+  <button class="leise" id="andere" hidden>Andere Datei</button>
+</header>
+
+<main>
+  <section id="start">
+    <div class="stapel" aria-hidden="true" id="deko"></div>
+    <p class="gross">G-Code aus Cura hier ablegen</p>
+    <p>Danach klickst du die Schicht an, ab der die neue Farbe kommt, und druckst direkt über USB oder speicherst die fertige Datei auf den Stick.</p>
+    <button class="haupt" id="waehlen" style="width:auto">Datei auswählen</button>
+    <p id="startFehler" class="hinweis schlecht" hidden role="alert"></p>
+  </section>
+
+  <section id="arbeit" hidden>
+    <figure>
+      <figcaption>Seitenansicht, Schicht anklicken</figcaption>
+      <canvas id="stapel"></canvas>
+      <div class="wahl">
+        <button id="runter" aria-label="Eine Schicht tiefer">−</button>
+        <input type="range" id="regler" min="1" value="1" aria-label="Schicht">
+        <button id="hoch" aria-label="Eine Schicht höher">+</button>
+      </div>
+      <p id="info"></p>
+    </figure>
+    <figure>
+      <figcaption>Von oben, fertig bis zu dieser Schicht</figcaption>
+      <canvas id="oben"></canvas>
+      <p id="tipp">Buchstaben oder einzelne Stücke umfärben: im Bild anklicken oder mit gedrückter Maustaste umrahmen.</p>
+    </figure>
+    <aside>
+      <button class="haupt" id="setzen"></button>
+      <ol id="liste"></ol>
+      <label class="feld" id="bettFeld"><span>Druckbett<small>gleich für alle Farben</small></span><span class="grad"><input type="number" id="bett" min="20" max="110" step="5">°C</span></label>
+      <label class="feld" id="wenigFeld" hidden>Möglichst wenige Wechsel statt fester Reihenfolge<input type="checkbox" id="wenig"></label>
+      <p id="summe"></p>
+      <button class="leise" id="weitere" hidden>Weitere Farbe markieren</button>
+      <button class="leise" id="zurueck" hidden>Löschen rückgängig machen</button>
+      <details>
+        <summary>Einstellungen für den Wechsel</summary>
+        <label class="feld">Neue Farbe durchspülen (mm)<input type="number" id="spuelen" min="10" max="150" step="5" value="40"></label>
+        <label class="feld">Zeit zum Saubermachen (s)<input type="number" id="putzen" min="5" max="120" step="5" value="20"></label>
+        <label class="feld">Düse aus, solange er wartet<input type="checkbox" id="duseAus" checked></label>
+      </details>
+      <button class="haupt los" id="speichern">Fertige Datei speichern</button>
+      <button class="haupt" id="direkt">Direkt über USB drucken</button>
+      <p id="meldung" class="hinweis" hidden role="status"></p>
+    </aside>
+  </section>
+</main>
+
+<footer id="drucker">
+  <div id="naechste" aria-hidden="true" hidden></div>
+  <div id="lage" role="status" aria-live="polite"><strong></strong><span></span><progress id="balken" max="1" value="0" hidden></progress></div>
+  <div id="knoepfe">
+    <button class="leise" id="test">Kurztest speichern</button>
+    <button class="leise" id="anhalten" hidden>Anhalten</button>
+    <button class="leise" id="abbrechen" hidden>Abbrechen</button>
+    <button class="haupt los" id="weiter"></button>
+  </div>
+</footer>
+<dialog id="vorStart" aria-labelledby="vorTitel">
+  <h2 id="vorTitel">Vor dem Start</h2>
+  <p>Ich kann den Drucker nicht sehen. Schau bitte kurz nach:</p>
+  <label><input type="checkbox"><span>Das Druckbett ist leer und sauber.</span></label>
+  <label><input type="checkbox"><span id="vorFilament"></span></label>
+  <label><input type="checkbox"><span>Ich bleibe dabei, bis die erste Schicht sauber liegt.</span></label>
+  <label><input type="checkbox"><span>Der PC bleibt an, geht nicht in den Ruhezustand, und dieses Fenster bleibt offen. Sonst bleibt der Druck stehen und die Heizung an.</span></label>
+  <div class="reihe"><button class="leise" id="vorZurueck">Zurück</button><button class="haupt los" id="vorLos" disabled>Druck starten</button></div>
+</dialog>
+<input type="file" id="eingabe" accept=".gcode,.gco,.g" hidden>
+
+<script>
+"use strict";
+/* ---------- Rechenteil: ohne Oberfläche, einzeln testbar ---------- */
+const X2 = {breite:300, tiefe:300, hoehe:400, rand:5};
+const zahl = n => String(+n.toFixed(5));
+
+function zerlege(zeile){
+  const c = zeile.split(";",1)[0].trim();
+  if(!c) return null;
+  const m = /^([GMT])(\d+)/i.exec(c);
+  if(!m) return null;
+  const p = {}; const re = /([XYZEFSR])\s*(-?\d*\.?\d+)/gi; let t;
+  const rest = c.slice(m[0].length);
+  while((t = re.exec(rest))) p[t[1].toUpperCase()] = parseFloat(t[2]);
+  return {code:m[1].toUpperCase()+parseInt(m[2],10), p};
+}
+function neuerStand(){return {X:0,Y:0,Z:0,E:0,F:0,rel:false,eRel:false,phys:0,physMax:0,temp:0,bett:0,luefter:0,m204:"",m205:""}}
+/* führt eine Zeile aus; gibt true zurück, wenn es eine Bewegung war */
+function schritt(s,b,roh){
+  const p=b.p;
+  switch(b.code){
+    case "G90": s.rel=false; s.eRel=false; return false;
+    case "G91": s.rel=true; s.eRel=true; return false;
+    case "M82": s.eRel=false; return false;
+    case "M83": s.eRel=true; return false;
+    case "M204": s.m204=roh.split(";",1)[0].trim(); return false;
+    case "M205": s.m205=roh.split(";",1)[0].trim(); return false;
+    case "G92": if("E" in p) s.E=p.E; for(const a of "XYZ") if(a in p) s[a]=p[a]; return false;
+    case "G28": s.X=s.Y=s.Z=0; return false;
+    case "M104": case "M109": if("S" in p) s.temp=p.S; else if("R" in p) s.temp=p.R; return false;
+    case "M140": case "M190": if("S" in p) s.bett=p.S; else if("R" in p) s.bett=p.R; return false;
+    case "M106": s.luefter = "S" in p ? p.S : 255; return false;
+    case "M107": s.luefter=0; return false;
+    case "G0": case "G1": case "G2": case "G3":
+      if("F" in p) s.F=p.F;
+      for(const a of "XYZ") if(a in p) s[a] = s.rel ? s[a]+p[a] : p[a];
+      if("E" in p){ const n = s.eRel ? s.E+p.E : p.E; s.phys += n-s.E; s.E=n; if(s.phys>s.physMax) s.physMax=s.phys; }
+      return true;
+  }
+  return false;
+}
+const zurueckgezogen=s=>Math.max(0,s.physMax-s.phys);
+/* alte Pausen entfernen: eigene und die Cura-Skripte */
+function bereinige(text){
+  let t = text.replace(/\r\n?/g,"\n"); const weg=[];
+  if(/^;FARBWECHSEL ANFANG/m.test(t)) throw new Error("In dieser Datei sind die Farbwechsel schon drin. Lade hier die ursprüngliche Datei aus Cura.");
+  const raus=(re,name)=>{const n=t.replace(re,""); if(n!==t){weg.push(name); t=n;}};
+  raus(/^;TYPE:CUSTOM\n;added code by post processing\n;script: PauseAtHeight\.py\n[\s\S]*?(?=^;LAYER:)/gm,"die Pause aus Cura („Pause at height“)");
+  raus(/^\n?;BEGIN FilamentChange\n[\s\S]*?^;END FilamentChange\n/gm,"„Filament Change“ aus Cura");
+  return {text:t,weg};
+}
+/* Schichten und darin die Abschnitte je Teil (;MESH:) einlesen */
+function lies(text){
+  const zeilen=text.split("\n"), s=neuerStand(), schichten=[], teile=[], breiten=[]; let akt=null, ab=null, seg=[], letzteNr=-Infinity, zuletzt=-1, druckBis=-1;
+  const abSchliessen=()=>{ if(ab){ ab.seg=Float32Array.from(seg); seg=[]; } };
+  const neuerAbschnitt=(i,teil)=>{ abSchliessen(); ab={von:i,teil,vorher:{...s},seg:null}; akt.abschnitte.push(ab); };
+  for(let i=0;i<zeilen.length;i++){
+    const z=zeilen[i];
+    if(z[0]===";"){
+      if(z.startsWith(";LAYER:")){
+        const nr=parseInt(z.slice(7),10);
+        if(nr<=letzteNr) throw new Error("In dieser Datei werden die Teile nacheinander gedruckt. Stell in Cura die Druckreihenfolge auf „Alle gleichzeitig“ und speichere neu.");
+        letzteNr=nr; akt={z:null,zeit:null,abschnitte:[]}; schichten.push(akt); neuerAbschnitt(i,-1);
+      }else if(akt && z.startsWith(";MESH:")){
+        const n=z.slice(6).trim().replace(/\s*\(\d+\)$/,""); let t=-1;
+        if(n!=="NONMESH"){ t=teile.indexOf(n); if(t<0) t=teile.push(n)-1; }
+        neuerAbschnitt(i,t);
+      }else if(akt && z.startsWith(";TIME_ELAPSED:")) { akt.zeit=parseFloat(z.slice(14)); druckBis=zuletzt; }
+      continue;
+    }
+    const b=zerlege(z); if(!b) continue;
+    const x=s.X,y=s.Y,ph=s.phys;
+    if(schritt(s,b,z) && akt && s.phys>ph+1e-6 && (s.X!==x||s.Y!==y)){ if(akt.z===null) akt.z=s.Z; zuletzt=i; seg.push(x,y,s.X,s.Y);
+      if(schichten.length===2&&breiten.length<4000){ const l=Math.hypot(s.X-x,s.Y-y),h=akt.z-(schichten[0].z||0); if(l>2&&h>.04) breiten.push((s.phys-ph)*2.405/(l*h)); } }
+  }
+  abSchliessen();
+  if(schichten.length<2) throw new Error("Ich finde hier keine Schichten. Nimm bitte eine G-Code-Datei, die mit Cura erstellt wurde.");
+  let z0=0, box=[Infinity,Infinity,-Infinity,-Infinity]; const menge=teile.map(()=>0);
+  schichten.forEach((c,i)=>{
+    if(c.z===null) c.z=z0; z0=c.z;
+    /* reine Fahrwege ohne Teil gehören zum Abschnitt davor */
+    const neu=[]; for(const a of c.abschnitte){ if(neu.length && a.teil<0 && !a.seg.length) continue; neu.push(a); } c.abschnitte=neu;
+    const ende=i+1<schichten.length?schichten[i+1].abschnitte[0].von:zeilen.length;
+    neu.forEach((a,k)=>a.bis=k+1<neu.length?neu[k+1].von:ende);
+    /* Alles nach der letzten Bahn (Bett aus, Motoren aus, Kopf wegfahren) muss immer ganz zum Schluss kommen */
+    if(i===schichten.length-1){ const l=neu[neu.length-1], v=Math.max((druckBis<0?zuletzt:druckBis)+1,l.von);
+      if(v>l.von&&v<l.bis){ const s={...l.vorher}; for(let k=l.von;k<v;k++){ const b=zerlege(zeilen[k]); if(b) schritt(s,b,zeilen[k]); } neu.push({von:v,bis:l.bis,teil:-1,ende:true,vorher:s,seg:new Float32Array(0)}); l.bis=v; }
+      else if(neu.length>1&&v===l.von){ l.teil=-1; l.ende=true; } }
+    const q=[Infinity,Infinity,-Infinity,-Infinity];
+    for(const a of neu) for(let k=0;k<a.seg.length;k+=2){const x=a.seg[k],y=a.seg[k+1]; if(x<q[0])q[0]=x; if(y<q[1])q[1]=y; if(x>q[2])q[2]=x; if(y>q[3])q[3]=y; if(a.teil>=0&&k%4===0) menge[a.teil]+=Math.hypot(a.seg[k+2]-x,a.seg[k+3]-y);}
+    c.box=q; box=[Math.min(box[0],q[0]),Math.min(box[1],q[1]),Math.max(box[2],q[2]),Math.max(box[3],q[3])];
+  });
+  if(!teile.length) teile.push("Teil");
+  breiten.sort((a,b)=>a-b); const linie=Math.min(1.2,Math.max(.3,breiten.length?breiten[breiten.length>>1]:.5));
+  return {zeilen,schichten,teile,menge,box,linie,temp:schichten[Math.min(2,schichten.length-1)].abschnitte.slice(-1)[0].vorher.temp||210,
+    bett:schichten[Math.min(2,schichten.length-1)].abschnitte.slice(-1)[0].vorher.bett};
+}
+/* zerlegt eine Schicht in einzeln stehende Stücke (Inseln) */
+function inseln(datei,i){
+  const c=datei.schichten[i]; if(c.inseln) return c.inseln;
+  const R=.25,[bx,by,bx2,by2]=datei.box,x0=bx-2,y0=by-2,W=Math.ceil((bx2-bx+4)/R)+1,H=Math.ceil((by2-by+4)/R)+1,marke=new Int32Array(W*H),liste=[null];
+  const rad=Math.max(datei.linie*.56,.3)/R,k=Math.ceil(rad),stempel=[]; for(let a=-k;a<=k;a++)for(let b=-k;b<=k;b++) if(a*a+b*b<=rad*rad+.3) stempel.push([a,b]);
+  for(const teil of new Set(c.abschnitte.map(a=>a.teil0??a.teil))){ if(teil<0) continue;
+    const roh=new Uint8Array(W*H);
+    for(const a of c.abschnitte){ if((a.teil0??a.teil)!==teil) continue; for(let q=0;q<a.seg.length;q+=4){ const xa=a.seg[q],ya=a.seg[q+1],dx=a.seg[q+2]-xa,dy=a.seg[q+3]-ya,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/R));
+      for(let m=0;m<=n;m++){ const u=Math.round((xa+dx*m/n-x0)/R),v=Math.round((ya+dy*m/n-y0)/R); for(const [e,f] of stempel){ const X=u+e,Y=v+f; if(X>=0&&Y>=0&&X<W&&Y<H) roh[Y*W+X]=1; } } } }
+    const st=[]; for(let z=0;z<W*H;z++){ if(!roh[z]) continue; const id=liste.length,f={id,teil,flaeche:0,box:[Infinity,Infinity,-Infinity,-Infinity]}; liste.push(f); roh[z]=0; st.push(z);
+      while(st.length){ const p=st.pop(),X=p%W,Y=(p-X)/W; marke[p]=id; f.flaeche++; const b=f.box; if(X<b[0])b[0]=X; if(Y<b[1])b[1]=Y; if(X>b[2])b[2]=X; if(Y>b[3])b[3]=Y;
+        if(X>0&&roh[p-1]){roh[p-1]=0;st.push(p-1);} if(X<W-1&&roh[p+1]){roh[p+1]=0;st.push(p+1);} if(Y>0&&roh[p-W]){roh[p-W]=0;st.push(p-W);} if(Y<H-1&&roh[p+W]){roh[p+W]=0;st.push(p+W);} } } }
+  for(const f of liste) if(f) f.box=[x0+f.box[0]*R,y0+f.box[1]*R,x0+f.box[2]*R,y0+f.box[3]*R];
+  const ort=(x,y)=>{const u=Math.round((x-x0)/R),v=Math.round((y-y0)/R); return u<0||v<0||u>=W||v>=H?-1:v*W+u;};
+  /* Abschnitte an den Inselgrenzen teilen */
+  const neu=[];
+  for(const a of c.abschnitte){ if(a.teil<0){neu.push(a);continue;}
+    const s={...a.vorher}; let u={von:a.von,teil:a.teil,teil0:a.teil,insel:0,vorher:a.vorher,s:[]},schnitt=null; const st=[u];
+    for(let z=a.von;z<a.bis;z++){ const b=zerlege(datei.zeilen[z]); if(!b) continue; const x=s.X,y=s.Y,ph=s.phys;
+      if(schritt(s,b,datei.zeilen[z])&&s.phys>ph+1e-6&&(s.X!==x||s.Y!==y)){ const o=ort((x+s.X)/2,(y+s.Y)/2),id=o<0?0:marke[o];
+        if(!u.insel) u.insel=id; else if(id&&id!==u.insel){ u={von:schnitt.z,teil:a.teil,teil0:a.teil,insel:id,vorher:schnitt.s,s:[]}; st.push(u); }
+        u.s.push(x,y,s.X,s.Y); schnitt={z:z+1,s:{...s}}; } }
+    st.forEach((q,n)=>{q.bis=n+1<st.length?st[n+1].von:a.bis; q.seg=Float32Array.from(q.s); delete q.s; neu.push(q);}); }
+  c.abschnitte=neu;
+  return c.inseln={marke,liste,ort,W,H};
+}
+/* sucht dasselbe Stück in den Schichten darüber und darunter */
+function durchSchichten(datei,i,id){
+  const aus=[[i,id]];
+  for(const r of [1,-1]){ let hier=new Set([id]);
+    for(let k=i+r;k>=0&&k<datei.schichten.length;k+=r){ const A=inseln(datei,k-r),B=inseln(datei,k),z=new Map(); let fl=0; for(const h of hier) fl+=A.liste[h].flaeche;
+      for(let q=0;q<A.marke.length;q++) if(A.marke[q]&&hier.has(A.marke[q])&&B.marke[q]) z.set(B.marke[q],(z.get(B.marke[q])||0)+1);
+      const weiter=new Set(); for(const [b,n] of z) if(n>=.5*B.liste[b].flaeche&&B.liste[b].flaeche<=1.6*fl){weiter.add(b); aus.push([k,b]);}
+      if(!weiter.size) break; hier=weiter; } }
+  return aus;
+}
+function faerbe(datei,orte,teil){ for(const [i,id] of orte) for(const a of datei.schichten[i].abschnitte) if(a.insel===id) a.teil=teil<0?a.teil0:teil; }
+/* freie Ecke suchen, damit Spülreste nicht auf das Teil fallen */
+function parkplatz(datei,bis){
+  const r=X2.rand,w=X2.breite,t=X2.tiefe, platz=25;
+  const belegt=(x,y)=>{ for(let i=0;i<bis;i++){ const c=datei.schichten[i],q=c.box; if(!(x+platz>q[0]&&x-platz<q[2]&&y+platz>q[1]&&y-platz<q[3])) continue;
+    for(const a of c.abschnitte) for(let k=0;k<a.seg.length;k+=4){ const s=a.seg; if(Math.max(s[k],s[k+2])>x-platz&&Math.min(s[k],s[k+2])<x+platz&&Math.max(s[k+1],s[k+3])>y-platz&&Math.min(s[k+1],s[k+3])<y+platz) return true; } } return false; };
+  for(const [x,y] of [[r,r],[w-r,r],[r,t-r],[w-r,t-r]]){
+    if(!belegt(x,y)) return {x,y,frei:true};
+  }
+  return {x:r,y:r,frei:false};
+}
+/* Farbe eines Teils in einer Schicht: ein Wechsel „ab Schicht“ gilt für alle Teile */
+function farbeIn(plan,i,teil){ let f=null; for(const w of plan.wechsel) if(w.index<=i) f=w.farbe; return f||plan.farben[Math.max(teil,0)]; }
+/* Düsentemperatur je Filament (= Farbe): verschiebt die Temperaturen aus Cura um den Unterschied,
+   eine heißere erste Schicht bleibt also auch beim anderen Material heißer */
+const eins=f=>f.replace("#","").toUpperCase();
+function waermeplan(datei,plan){
+  const g=new Map(Object.entries(plan.grad||{}).map(([f,v])=>[eins(f),v]));
+  return (t,f)=>{ const w=g.get(eins(f)); if(!(t>0)||w===undefined||w===datei.temp) return t; return Math.max(Math.min(175,t),Math.min(Math.max(260,t),t+w-datei.temp)); };
+}
+/* das Bett ist für alle Farben gleich */
+const bettplan=(datei,plan)=>t=>!(t>0)||!(plan.bett>0)||plan.bett===datei.bett?t:Math.max(20,Math.min(Math.max(110,t),t+plan.bett-datei.bett));
+const HEIZ=/^(\s*M(?:10[49]|1[49]0)\b[^;]*?[SR])(\d+(?:\.\d+)?)/i;
+/* legt fest, in welcher Reihenfolge gedruckt und wo angehalten wird */
+function plane(datei,plan){
+  let farbe=null; const folge=[], pausen=[];
+  datei.schichten.forEach((c,i)=>{
+    const [kopf,...rest]=c.abschnitte, mit=rest.filter(a=>a.teil>=0), ohne=rest.filter(a=>a.teil<0);
+    const rang=a=>plan.ordnung.indexOf(a.teil);
+    if(new Set(mit.map(a=>farbeIn(plan,i,a.teil))).size>1){
+      mit.sort((a,b)=>rang(a)-rang(b));
+      if(plan.wenig && farbe) mit.sort((a,b)=>(farbeIn(plan,i,b.teil)===farbe)-(farbeIn(plan,i,a.teil)===farbe));
+    }
+    const erste=mit.length?farbeIn(plan,i,mit[0].teil):farbeIn(plan,i,-1);
+    [[kopf,erste],...mit.map(a=>[a,farbeIn(plan,i,a.teil)]),...ohne.map(a=>[a,null])].forEach(([a,f],k)=>{
+      const halt=f&&farbe&&f!==farbe; if(halt) pausen.push({schicht:i,mitten:k>0,farbe:f,nr:pausen.length+1}); if(f) farbe=f;
+      folge.push({a,schicht:i,farbe,halt:halt?pausen[pausen.length-1]:null});
+    });
+  });
+  return {folge,pausen};
+}
+const modal=(ist,soll)=>{const a=[]; if(soll.m204&&soll.m204!==ist.m204) a.push(soll.m204); if(soll.m205&&soll.m205!==ist.m205) a.push(soll.m205); return a;};
+/* breiteste Stelle in der Fläche, die die neue Farbe gleich druckt: dort darf der Tropfen von der Düse hin, er wird überdruckt */
+function mitte(segs,linie,nah){
+  const R=.25, b=[Infinity,Infinity,-Infinity,-Infinity]; for(const s of segs) for(let k=0;k<s.length;k+=2){ b[0]=Math.min(b[0],s[k]); b[1]=Math.min(b[1],s[k+1]); b[2]=Math.max(b[2],s[k]); b[3]=Math.max(b[3],s[k+1]); }
+  if(b[0]===Infinity) return null; const x0=b[0]-2,y0=b[1]-2,W=Math.ceil((b[2]-b[0]+4)/R)+1,H=Math.ceil((b[3]-b[1]+4)/R)+1,d=new Float32Array(W*H);
+  const rad=linie*.5+.25,k=Math.ceil(rad/R),st=[]; for(let u=-k;u<=k;u++)for(let v=-k;v<=k;v++) if(Math.hypot(u,v)*R<=rad) st.push(v*W+u);
+  for(const s of segs) for(let q=0;q<s.length;q+=4){ const dx=s[q+2]-s[q],dy=s[q+3]-s[q+1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/R)); for(let m=0;m<=n;m++){ const o=Math.round((s[q+1]+dy*m/n-y0)/R)*W+Math.round((s[q]+dx*m/n-x0)/R); for(const z of st) d[o+z]=1e6; } }
+  const w=Math.SQRT2; let gr=0;
+  for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++){ const i=v*W+u; if(d[i]) d[i]=Math.min(d[i],d[i-1]+1,d[i-W]+1,d[i-W-1]+w,d[i-W+1]+w); }
+  for(let v=H-2;v>0;v--)for(let u=W-2;u>0;u--){ const i=v*W+u; if(d[i]){ d[i]=Math.min(d[i],d[i+1]+1,d[i+W]+1,d[i+W+1]+w,d[i+W-1]+w); if(d[i]>gr) gr=d[i]; } }
+  const r=gr*R-.25; if(r<1.2) return null; let best=null,weit=Infinity;
+  for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++) if(d[v*W+u]>=.85*gr){ const x=x0+u*R,y=y0+v*R,e=Math.hypot(x-nah.X,y-nah.Y); if(e<weit){ weit=e; best={x:+x.toFixed(2),y:+y.toFixed(2)}; } }
+  best.r=r; return best;
+}
+/* Spülstrich auf dem freien Bett, damit die Düse voll und sauber ist. Nur wenn der Kopf dort sicher nirgends anstößt. */
+function strich(datei,nr,hoehe,p){
+  if(hoehe>15) return null; const rand=hoehe>3?50:30, off=((nr-1)%8)*2.5, z=.3+.3*Math.floor((nr-1)/8), b=datei.box;
+  const ecken=[[X2.rand,X2.rand],[X2.breite-X2.rand,X2.rand],[X2.rand,X2.tiefe-X2.rand],[X2.breite-X2.rand,X2.tiefe-X2.rand]].sort((a,c)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(c[0]-p.x,c[1]-p.y));
+  for(const [cx,cy] of ecken){ const sx=cx<100?1:-1,sy=cy<100?1:-1;
+    for(const quer of cx>100?[false,true]:[false]){ const q=quer?{x:cx+sx*off,y:cy+sy*20,x2:cx+sx*off,y2:cy+sy*80,dx:0,dy:sy*8}:{x:cx+sx*20,y:cy+sy*off,x2:cx+sx*80,y2:cy+sy*off,dx:sx*8,dy:0};
+      const l=Math.min(q.x,q.x2+q.dx)-rand,r=Math.max(q.x,q.x2+q.dx)+rand,u=Math.min(q.y,q.y2+q.dy)-rand,o=Math.max(q.y,q.y2+q.dy)+rand;
+      if(b[0]>r||b[2]<l||b[1]>o||b[3]<u) return {...q,z}; } }
+  return null;
+}
+/* Rückkehr: Position, Filament und Tempo exakt wie im Original */
+function heim(ist,soll,r){
+  const rs=zurueckgezogen(soll), a=[`G1 X${zahl(soll.X)} Y${zahl(soll.Y)} F9000`,`G1 Z${zahl(soll.Z)} F600`];
+  if(r-rs>1e-5) a.push(`G1 E${zahl(r-rs)} F1500`);
+  if(!soll.eRel) a.push("M82");
+  a.push(`G92 E${zahl(soll.E)}`,...modal(ist,soll)); if(soll.F) a.push(`G1 F${zahl(soll.F)}`); return a;
+}
+function umweg(ist,soll){
+  const ri=zurueckgezogen(ist), r=Math.max(2,ri,zurueckgezogen(soll)), a=[";FARBWECHSEL ANFANG Reihenfolge","G90","M83"];
+  if(r-ri>1e-5) a.push(`G1 E-${zahl(r-ri)} F1500`);
+  a.push(`G1 Z${zahl(Math.min(Math.max(ist.Z,soll.Z)+.5,X2.hoehe))} F600`);
+  if(soll.luefter!==ist.luefter) a.push(soll.luefter>0?`M106 S${zahl(soll.luefter)}`:"M107");
+  a.push(...heim(ist,soll,r),";FARBWECHSEL ENDE"); return a;
+}
+function block(ist,soll,p,k,n,farbe,o,ziel){
+  const ri=zurueckgezogen(ist), r=Math.max(2,zurueckgezogen(soll)), hoch=Math.min(Math.max(ist.Z,soll.Z)+20,X2.hoehe), hex=eins(farbe);
+  /* so heiß, dass das alte und das neue Material flüssig sind */
+  const heiss=Math.max(ist.temp,soll.temp);
+  const a=[`;FARBWECHSEL ANFANG ${k}/${n}`,"M400","G90","M83"];
+  if(2-ri>1e-5) a.push(`G1 E-${zahl(2-ri)} F1500`);
+  a.push(`G1 Z${zahl(hoch)} F600`,`G1 X${p.x} Y${p.y} F6000`,"M400","M107");
+  if(o.duseAus) a.push("M104 S0");
+  a.push("M84 S0",`M118 P1 FARBE WARTET ${k} ${n} ${hex}`,"M0",
+    `M118 P1 FARBE HEIZT ${k} ${n} ${hex}`,`M109 S${zahl(heiss)}`,"M84 E0",
+    `M118 P1 FARBE WECHSELN ${k} ${n} ${hex}`,"M0",
+    `M118 P1 FARBE SPUELT ${k} ${n} ${hex}`);
+  if(o.spuelen>0) a.push(`G1 E${o.spuelen} F200`);
+  if(heiss>soll.temp) a.push(`M118 P1 FARBE KUEHLT ${k} ${n} ${hex}`,`M109 R${zahl(soll.temp)}`,`M118 P1 FARBE SPUELT ${k} ${n} ${hex}`,"G1 E10 F200");
+  a.push(`G1 E-${zahl(r)} F1500`,`G4 S${o.putzen}`,`M118 P1 FARBE DRUCKT ${k} ${n} ${hex}`);
+  const q=ziel.strich, m=ziel.mitte, drueber=zahl(Math.min(Math.max(ist.Z,soll.Z)+3,X2.hoehe));
+  if(q) a.push(`G1 X${zahl(q.x)} Y${zahl(q.y)} F6000`,`G1 Z${zahl(q.z)} F600`,`G1 E${zahl(r+2)} F400`,`G1 X${zahl(q.x2)} Y${zahl(q.y2)} E9 F1200`,`G1 E-${zahl(r)} F1500`,`G1 X${zahl(q.x2+q.dx)} Y${zahl(q.y2+q.dy)} F9000`,`G1 Z${drueber} F600`);
+  else a.push(`G1 E${zahl(r+3)} F400`,`G1 E-${zahl(r)} F1500`);
+  if(soll.luefter>0) a.push(`M106 S${zahl(soll.luefter)}`);
+  if(m){ const w=Math.min(m.r-1,2); a.push(`G1 X${m.x} Y${m.y} F9000`,`G1 Z${zahl(soll.Z-ziel.tiefer)} F600`,`G1 X${zahl(m.x+w)} F1800`,`G1 X${zahl(m.x-w)}`,`G1 X${m.x}`,`G1 Z${zahl(Math.max(ist.Z,soll.Z)+.6)} F600`); }
+  a.push(...heim(ist,soll,r),"M84 S120",`;FARBWECHSEL ENDE ${k}/${n}`);
+  return a;
+}
+/* Fahrwege und Lüfter vor der ersten Bahn: ersetzt die Anfahrt, weil sie den Zustand selbst herstellt */
+const ANFAHRT=new Set(["G0","G1","G2","G3","M204","M205","M106","M107"]);
+/* Druckende an anderer Stelle: nur anheben, nicht mehr aufs Teil zurück */
+function schluss(ist,soll){ const ri=zurueckgezogen(ist), a=[";FARBWECHSEL ANFANG Schluss","G90","M83"]; if(2-ri>1e-5) a.push(`G1 E-${zahl(2-ri)} F1500`);
+  a.push(`G1 Z${zahl(Math.min(Math.max(ist.Z,soll.Z)+1,X2.hoehe))} F600`); if(soll.luefter!==ist.luefter) a.push(soll.luefter>0?`M106 S${zahl(soll.luefter)}`:"M107");
+  if(!soll.eRel) a.push("M82"); a.push(`G92 E${zahl(soll.E)}`,...modal(ist,soll)); if(soll.F) a.push(`G1 F${zahl(soll.F)}`); a.push(";FARBWECHSEL ENDE"); return a; }
+function setzeEin(datei,plan,o){
+  const {folge,pausen}=plane(datei,plan), aus=[], her=[], s=neuerStand(); let naechste=datei.schichten[0].abschnitte[0].von;
+  const lauf=z=>{const b=zerlege(z); if(b) schritt(s,b,z);};
+  const warm=waermeplan(datei,plan), bett=bettplan(datei,plan), start=folge[0].farbe;
+  const eine=(i,f)=>{const z=datei.zeilen[i].replace(HEIZ,(g,a,t)=>{const w=/M10[49]/i.test(a)?warm(+t,f):bett(+t); return w===+t?g:a+zahl(w);}); aus.push(z); her.push(i); lauf(z);};
+  const neu=l=>{ for(const z of l){aus.push(z); her.push(-1); lauf(z);} };
+  for(let i=0;i<naechste;i++) eine(i,start);
+  /* Nach einem Wechsel oder Sprung geht es nicht an die alte Stelle zurück, sondern direkt an den Anfang der nächsten Bahn */
+  let offen=null;
+  const los=(soll,f)=>{ soll={...soll,temp:warm(soll.temp,f.farbe)};
+    if(!offen.halt) neu(umweg({...s},soll));
+    else { const i=offen.schicht, segs=[], p=parkplatz(datei,i+1); for(let k=folge.indexOf(offen);k<folge.length&&folge[k].schicht===i&&(folge[k]===offen||!folge[k].halt);k++) segs.push(folge[k].a.seg);
+      neu(block({...s},soll,p,offen.halt.nr,pausen.length,offen.halt.farbe,o,{strich:strich(datei,offen.halt.nr,Math.max(s.Z,soll.Z),p),mitte:mitte(segs,datei.linie,soll),tiefer:i?(datei.schichten[i].z-datei.schichten[i-1].z)*.4:0})); }
+    offen=null; };
+  for(const f of folge){ const a=f.a;
+    if(f.halt){ if(offen?.halt) los(a.vorher,{farbe:offen.halt.farbe}); offen=f; }
+    else if(!offen&&a.von!==naechste) offen={halt:null};
+    if(offen&&a.ende){ if(offen.halt) los(a.vorher,f); else { neu(schluss({...s},{...a.vorher})); offen=null; } }
+    if(!offen) for(let i=a.von;i<a.bis;i++) eine(i,f.farbe);
+    else { const q={...a.vorher};
+      for(let i=a.von;i<a.bis;i++){ const z=datei.zeilen[i]; if(!offen){ eine(i,f.farbe); continue; }
+        const b=zerlege(z); if(!b){ eine(i,f.farbe); continue; }
+        const v={...q}; schritt(q,b,z);
+        if(q.phys>v.phys+1e-6&&(q.X!==v.X||q.Y!==v.Y)){ los(v,f); eine(i,f.farbe); }
+        else if(!(ANFAHRT.has(b.code)||(offen.halt&&/^M10[49]$/.test(b.code))||(b.code==="G92"&&!("X" in b.p||"Y" in b.p||"Z" in b.p)))) eine(i,f.farbe); } }
+    naechste=a.bis;
+  }
+  return {zeilen:aus,her,pausen,start,warm,bett};
+}
+/* Gegenprobe: jede Originalzeile höchstens einmal, jede Bewegung mit gleichem Anfang und Ende.
+   Fehlen dürfen nur Fahrwege vor der ersten Bahn nach einem Wechsel; nach der letzten Bahn zählt nur noch, dass alles im Druckraum bleibt. */
+function pruefe(alt,erg){
+  const N=alt.length, vor=new Array(N), nach=new Array(N), grad=new Array(N), bett=new Array(N), s=neuerStand(), bild=s=>[s.X,s.Y,s.Z,s.E,s.F,s.luefter,zurueckgezogen(s),s.m204,s.m205];
+  const AUS=/^\s*(M84|M18|M140\s+S0|M190\s+S0|M104\s+S0)\s*(;|$)/; let bahn=-1, ende=false; const zieht=new Uint8Array(N);
+  for(let i=0;i<N;i++){const b=zerlege(alt[i]); if(!b) continue; const v=bild(s), ph=s.phys; if(schritt(s,b,alt[i])){ if(s.phys>ph+1e-6&&(s.X!==v[0]||s.Y!==v[1])){ zieht[i]=1; bahn=i; }vor[i]=v; nach[i]=bild(s); grad[i]=s.temp; bett[i]=s.bett;} }
+  const gesehen=new Uint8Array(N), t=neuerStand(); let n=0, drin=erg.start, nachBlock=false, versetzt=false;
+  const ohneGrad=z=>z.replace(HEIZ,"$1");
+  const gleich=(a,b)=>a.every((w,i)=>typeof w==="string"?w===b[i]:Math.abs(w-b[i])<2e-3);
+  for(let j=0;j<erg.zeilen.length;j++){ const z=erg.zeilen[j], i=erg.her[j];
+    if(i>=0){ if(gesehen[i]||alt[i]!==z&&ohneGrad(alt[i])!==ohneGrad(z)) return {gut:false,grund:"Zeile doppelt oder verändert",zeile:j}; gesehen[i]=1;
+      if(i>bahn&&AUS.test(z)) ende=true; else if(ende&&zieht[i]) return {gut:false,grund:"Druckende kommt zu früh",zeile:j}; }
+    else if(z.startsWith("M118 P1 FARBE DRUCKT ")) drin=z.split(" ")[6];
+    else if(z.startsWith(";FARBWECHSEL ANFANG Schluss")) versetzt=true;
+    else if(z.startsWith(";FARBWECHSEL ENDE")&&!versetzt) nachBlock=true;
+    const b=zerlege(z); if(!b) continue;
+    const v=bild(t), bew=schritt(t,b,z);
+    if((i<0||versetzt) && (t.X<-2||t.Y<-5||t.X>X2.breite||t.Y>X2.tiefe||t.Z>X2.hoehe||t.Z<0)) return {gut:false,grund:"außerhalb des Druckraums",zeile:j};
+    if(i>=0 && bew && versetzt){ if(zieht[i]) return {gut:false,grund:"Druckende kommt zu früh",zeile:j}; n++; }
+    else if(i>=0 && bew){
+      if(nachBlock&&!zieht[i]&&i<bahn) return {gut:false,grund:"Umweg nach dem Wechsel",zeile:j}; nachBlock=false;
+      if(!gleich(v,vor[i])||!gleich(bild(t),nach[i])) return {gut:false,grund:"Bewegung weicht ab",zeile:j,v,w:vor[i],x:bild(t),y:nach[i]};
+      if(Math.abs(t.temp-erg.warm(grad[i],drin))>.01) return {gut:false,grund:"Temperatur passt nicht zum Filament",zeile:j,ist:t.temp,soll:erg.warm(grad[i],drin)};
+      if(Math.abs(t.bett-erg.bett(bett[i]))>.01) return {gut:false,grund:"Betttemperatur passt nicht",zeile:j,ist:t.bett,soll:erg.bett(bett[i])};
+      n++;
+    }
+  }
+  let weg=0; for(let i=0;i<N;i++) if(!gesehen[i]){ const b=zerlege(alt[i]); if(!b||zieht[i]||i>bahn||!(ANFAHRT.has(b.code)||/^(M10[49]|G92)$/.test(b.code))) return {gut:false,grund:"Zeile fehlt",zeile:i}; weg++; }
+  return {gut:true,n,weg};
+}
+function kurztest(){return ["; Kurztest: wartet der Drucker auf den Weiter-Knopf? Kein Heizen, kein Filament.",
+  "M84 S0","G91","G1 Z10 F600","G90","G28 X","G1 X50 F3000","M400","M118 P1 FARBE TEST","M0","M118 P1 FARBE TESTGUT","G1 X150 F3000","M400","M84 S120","M84",""].join("\n");}
+/* schickt G-Code Zeile für Zeile mit Nummer und Prüfsumme, wie Pronterface */
+function pruefsumme(s){ let c=0; for(let i=0;i<s.length;i++) c^=s.charCodeAt(i)&255; return c; }
+class Sender{
+  constructor(schreibe,melde){ this.schreibe=schreibe; this.melde=melde; this.nr=0; this.alt=[]; this.ok=null; this.neuAb=null; this.eil=[]; this.stand=neuerStand(); this.stop=false; this.halt=false; this.klick=null; this.zuletzt=Date.now(); this.fertig=0; this.tot=null; this.grad=null; this.neu=null; this.l=[]; this.pos=0; this.imWechsel=false; this.drin=""; }
+  empfangen(z){
+    this.zuletzt=Date.now(); let m;
+    if((m=/\bT:\s*([\d.]+)/.exec(z))){ const b=/\bB:\s*([\d.]+)/.exec(z); this.grad={T:+m[1],B:b?+b[1]:null}; }
+    if((m=/^(?:Resend|rs)\s*:?\s*N?(\d+)/i.exec(z))) this.neuAb=+m[1];
+    else if(/^ok\b/.test(z)){ const f=this.ok; this.ok=null; f&&f(); }
+    else if(/printer halted|kill\(\) called|thermal runaway|heating failed|MAXTEMP|MINTEMP/i.test(z)){ this.tot=z.replace(/^Error:\s*/i,""); this.stop=true; const f=this.ok; this.ok=null; f&&f(); this.klick&&this.klick(); }
+  }
+  async warteOk(nochmal){ const p=new Promise(f=>this.ok=f); this.zuletzt=Date.now();
+    const uhr=setInterval(()=>{ if(this.ok&&nochmal&&Date.now()-this.zuletzt>15000){ this.zuletzt=Date.now(); this.schreibe(nochmal); } },3000);
+    try{ await p; }finally{ clearInterval(uhr); } }
+  async einfach(c){ if(this.tot) return; const p=this.warteOk(null); await this.schreibe(c); await p; }
+  zeile(n){ const s=`N${n} ${this.alt[n]}`; return s+"*"+pruefsumme(s); }
+  async nummeriert(c){ this.alt[++this.nr]=c; delete this.alt[this.nr-200];
+    let n=this.nr; for(let v=0;n<=this.nr;){ if(this.tot) return; this.neuAb=null; const z=this.zeile(n),p=this.warteOk(z); await this.schreibe(z); await p;
+      if(this.neuAb!==null&&this.neuAb<=this.nr){ if(++v>40||!this.alt[this.neuAb]) throw new Error("Zu viele Übertragungsfehler auf dem USB-Kabel."); n=this.neuAb; } else n++; } }
+  /* Heizen ohne zu blockieren: sonst meldet der Drucker die Temperatur erst, wenn sie erreicht ist */
+  async heize(c){ const m=/^M(109|190)\b.*?([SR])(\d+(?:\.\d+)?)/.exec(c); if(!m||+m[3]===0) return; const ziel=+m[3], bett=m[1]==="190", auchKalt=m[2]==="R";
+    await this.nummeriert(`${bett?"M140":"M104"} S${m[3]}`);
+    let nah=Infinity, seit=Date.now();   /* bewegt sich 30 s lang nichts mehr, übernimmt der Drucker selbst */
+    while(!this.stop&&!this.tot&&!this.tauschbar()){ this.grad=null; await this.einfach("M105"); const g=this.grad&&(bett?this.grad.B:this.grad.T); if(g===null) return; const fehlt=auchKalt?Math.abs(g-ziel):ziel-g; if(fehlt<=3) return;
+      if(fehlt<nah-.5){ nah=fehlt; seit=Date.now(); } else if(Date.now()-seit>30000) return; await new Promise(f=>setTimeout(f,1000)); } }
+  weiter(){ const f=this.klick; this.klick=null; f&&f(); }
+  /* Neue Temperaturen im laufenden Druck: gleiche Stelle im neuen Ablauf suchen und dort weitermachen.
+     Geht vor jeder Originalzeile und solange der Drucker auf den Knopf wartet, mitten im Spülen erst danach. */
+  baue(neu){ const l=[]; let sch=0; neu.zeilen.forEach((z,j)=>{ if(z.startsWith(";LAYER:")) sch++; const c=z.split(";",1)[0].trim(); if(c) l.push({c,s:sch,h:neu.her[j]}); }); return l; }
+  tauschbar(){ const z=this.l[this.pos]; return !!this.neu&&!!z&&(z.h>=0||z.c==="M0"); }
+  async uebernimm(){ if(!this.tauschbar()||this.stop) return; const l=this.baue(this.neu), z=this.l[this.pos]; this.neu=null; let p;
+    if(z.h>=0) p=l.findIndex(q=>q.h===z.h); else { let n=0; for(let i=0;i<=this.pos;i++) if(this.l[i].c==="M0") n++; p=l.findIndex(q=>q.c==="M0"&&--n===0); }
+    if(p<0) return; const s=neuerStand(); for(let i=0;i<p;i++){ const b=zerlege(l[i].c); if(b) schritt(s,b,l[i].c); }
+    this.l=l; this.pos=p; this.gesamt=l.length;
+    if(s.temp!==this.stand.temp){ await this.nummeriert(`M104 S${zahl(s.temp)}`); this.stand.temp=s.temp; }
+    if(s.bett!==this.stand.bett){ await this.nummeriert(`M140 S${zahl(s.bett)}`); this.stand.bett=s.bett; } }
+  async warteKlick(){ let da=false; const p=new Promise(f=>this.klick=()=>{da=true;f();}); while(!da&&!this.stop){ await this.uebernimm(); await this.einfach("M105"); await Promise.race([p,new Promise(f=>this.ruck=f),new Promise(f=>setTimeout(f,2500))]); } this.klick=this.ruck=null; }
+  async pause(){ const s={...this.stand}, hoch=s.Z+10<=X2.hoehe; this.melde("ANGEHALTEN");
+    for(const c of ["M400","M84 S0","G91","G1 E-2 F1500",...(hoch?["G1 Z10 F600"]:[]),"G90"]) await this.nummeriert(c);
+    await this.warteKlick(); if(this.stop) return; this.halt=false; this.melde("LAEUFT");
+    for(const c of ["G91",...(hoch?["G1 Z-10 F600"]:[]),"G1 E2 F1500",s.rel?"G91":"G90",s.eRel?"M83":"M82",...(s.F?[`G1 F${zahl(s.F)}`]:[]),"M84 S120"]) await this.nummeriert(c); }
+  async drucke(neu){
+    this.l=this.baue(neu); this.pos=0; this.drin=eins(neu.start); this.gesamt=this.l.length; await this.einfach("M110 N0"); let temp=Date.now();
+    while(this.pos<this.l.length&&!this.stop){
+      await this.uebernimm(); if(this.stop) break;
+      const {c,s}=this.l[this.pos]; this.fertig=this.pos; this.schicht=s;
+      if(this.halt&&!this.imWechsel){ await this.pause(); continue; }
+      while(this.eil.length) await this.einfach(this.eil.shift());
+      if(Date.now()-temp>5000){ temp=Date.now(); await this.einfach("M105"); }
+      if(c.startsWith("M118 P1 ")){ const t=c.slice(8); this.imWechsel=!/DRUCKT/.test(t); if(!this.imWechsel) this.drin=t.split(" ")[4]; this.melde(t); this.pos++; continue; }
+      if(c==="M0"){ await this.warteKlick(); this.pos++; continue; }
+      await this.heize(c); if(this.stop) break; if(this.tauschbar()) continue;
+      await this.nummeriert(c); const b=zerlege(c); if(b) schritt(this.stand,b,c); this.pos++;
+    }
+    if(this.tot) return "fehler";
+    if(this.stop){ for(const c of ["M104 S0","M140 S0","M107","G91","G1 E-2 F1500","G1 Z10 F600","G90","M84"]) await this.nummeriert(c); return "abgebrochen"; }
+    this.fertig=this.gesamt; await this.nummeriert("M400"); return "fertig";
+  }
+}
+globalThis.FW={waermeplan,Sender,pruefsumme,inseln,durchSchichten,faerbe,lies,bereinige,plane,setzeEin,pruefe,parkplatz,farbeIn,kurztest};
+
+/* ---------- Oberfläche ---------- */
+if(typeof document!=="undefined") (()=>{
+const $=id=>document.getElementById(id);
+const FARBEN=["#d8412f","#1d1d1b","#f3f3ee","#f0c419","#2a62b8","#2d8a4e","#e77f1c"];
+let altStand=null,aktiv=-1,ziehen=null,obenMass=null,datei=null,name="",wahl=0,plan=null,geloescht=null,bins=null;
+$("deko").innerHTML=[..."2222111100000"].map((c,i)=>`<i style="width:${100-Math.abs(i-8)*3}%;background:${FARBEN[c]}"></i>`).join("");
+const NAMEN=[[/schwarz|black/i,"#1d1d1b"],[/wei(ß|ss)|white/i,"#f3f3ee"],[/rot(?![a-z])|red(?![a-z])/i,"#d8412f"],[/gelb|yellow/i,"#f0c419"],[/blau|blue/i,"#2a62b8"],[/gr(ü|ue)n|green/i,"#2d8a4e"],[/orange/i,"#e77f1c"]];
+const komma=(n,s=2)=>n.toFixed(s).replace(".",",");
+const farbeAb=(i,a)=>{ if(a.teil>=0) return farbeIn(plan,i,a.teil); const m=datei.schichten[i].abschnitte.filter(x=>x.teil>=0).map(x=>x.teil).sort((x,y)=>plan.ordnung.indexOf(x)-plan.ordnung.indexOf(y)); return farbeIn(plan,i,m.length?m[0]:-1); };
+const kurz=n=>n.replace(/\.(stl|3mf|obj)$/i,"");
+const stil=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+async function laden(f){
+  if(!f||sender) return; $("startFehler").hidden=true;
+  try{
+    const b=bereinige(await f.text()); datei=lies(b.text); name=f.name.replace(/\.(gcode|gco|g)$/i,"").replace(/_Farbwechsel$/,"");
+    const viele=datei.teile.length>1, ordnung=datei.teile.map((_,i)=>i).sort((a,b)=>datei.menge[a]-datei.menge[b]);
+    const frei=["#f3f3ee","#1d1d1b","#d8412f","#f0c419","#2a62b8","#2d8a4e"], ausName=datei.teile.map(n=>(NAMEN.find(([w])=>w.test(n))||[])[1]);
+    plan={farben:datei.teile.map((_,i)=>ausName[i]||(viele?frei.filter(f=>!ausName.includes(f))[ordnung.indexOf(i)%6]||"#888888":FARBEN[0])),ordnung,wechsel:[],wenig:false,grad:{},bett:datei.bett};
+    /* Reihenfolge vorschlagen, mit der der Drucker am seltensten anhält */
+    if(datei.teile.length===2){ const um=[ordnung[1],ordnung[0]]; let best=plane(datei,plan).pausen.length; for(const [o,w] of [[um,false],[ordnung,true],[um,true]]){ const n=plane(datei,{...plan,ordnung:o,wenig:w}).pausen.length; if(n<best){ best=n; plan.ordnung=[...o]; plan.wenig=w; } } }
+    altStand=null; aktiv=-1; tippe(TIPP); datei.echte=datei.teile.length; geloescht=null; wahl=viele?0:Math.min(1,datei.schichten.length-1); baueBins();
+    $("datei").textContent=f.name; $("andere").hidden=false;
+    $("start").hidden=true; $("arbeit").hidden=false; $("regler").max=datei.schichten.length;
+    melde(b.weg.length?`Aus der Datei entfernt: ${b.weg.join(", ")}. Setz den Wechsel hier neu.`:""); zeige();
+  }catch(e){ datei=null; $("arbeit").hidden=true; $("start").hidden=false; $("startFehler").textContent=e.message; $("startFehler").hidden=false; }
+}
+function melde(t,art=""){ const m=$("meldung"); m.hidden=!t; m.textContent=t; m.className="hinweis "+art; }
+function baueBins(){ const N=240,[x0,,x1]=datei.box,w=Math.max(x1-x0,1);
+  bins=datei.schichten.map(c=>c.abschnitte.map(a=>{const b=new Uint8Array(N); for(let i=0;i<a.seg.length;i+=4){let v=Math.floor((a.seg[i]-x0)/w*(N-1)),e=Math.floor((a.seg[i+2]-x0)/w*(N-1)); if(v>e)[v,e]=[e,v]; b.fill(1,v,e+1);} return b;})); }
+function flaeche(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); const g=c.getContext("2d"); g.setTransform(d,0,0,d,0,0); return [g,r.width,r.height];}
+let stapelMass=null;
+function malStapel(){
+  const [g,W,H]=flaeche($("stapel")),n=datei.schichten.length,links=58,unten=14,h=Math.min((H-unten-10)/n,26),B=W-links-8,basis=H-unten; stapelMass={h,basis,n};
+  g.clearRect(0,0,W,H); g.fillStyle=stil("--ink"); g.fillRect(links-6,basis+1,B+12,4);
+  const luecke=h>5?1.5:0;
+  for(let i=0;i<n;i++){ const y=basis-(i+1)*h, abs=datei.schichten[i].abschnitte; g.globalAlpha=i<=wahl?1:.32;
+    /* große Teile zuerst, damit die Schrift davor sichtbar bleibt */
+    const br=bins[i].map(b=>b.reduce((s,x)=>s+x,0)), reihe=abs.map((_,k)=>k).sort((p,q)=>br[q]-br[p]);
+    for(const q of reihe){ const b=bins[i][q]; g.fillStyle=farbeAb(i,abs[q]); let a=-1;
+      for(let k=0;k<=b.length;k++){ if(k<b.length&&b[k]){if(a<0)a=k;} else if(a>=0){ const x=links+a/b.length*B; g.fillRect(x,y,Math.max((k-a)/b.length*B,1),Math.max(h-luecke,.6)); a=-1; } } } }
+  g.globalAlpha=1; g.font="15px Bahnschrift,'Segoe UI',sans-serif"; g.textBaseline="middle"; g.textAlign="right";
+  const yw=basis-(wahl+1)*h; g.strokeStyle=stil("--ink"); g.lineWidth=2; g.strokeRect(links-3,yw-1.5,B+6,h+1.5);
+  let belegt=[]; const text=(i,s,fett)=>{const y=Math.max(9,Math.min(H-9,basis-(i+.5)*h)); if(belegt.some(b=>Math.abs(b-y)<15)) return; belegt.push(y); g.fillStyle=fett?stil("--ink"):stil("--soft"); g.fillText(s,links-12,y);};
+  text(wahl,String(wahl+1),true); for(const w of plan.wechsel) text(w.index,String(w.index+1)); text(0,"1"); text(n-1,String(n));
+}
+function malOben(){
+  const [g,W,H]=flaeche($("oben")),[x0,y0,x1,y1]=datei.box,r=6,sp=Math.max(x1-x0,y1-y0)+2*r,m=Math.min(W,H)/sp,ox=(W-(x1-x0)*m)/2-x0*m,oy=(H+(y1-y0)*m)/2+y0*m;
+  obenMass={m,ox,oy}; g.clearRect(0,0,W,H); g.strokeStyle=stil("--grid"); g.lineWidth=1; g.beginPath();
+  for(let x=Math.ceil((x0-60)/10)*10;x<x1+60;x+=10){g.moveTo(ox+x*m,0);g.lineTo(ox+x*m,H);} for(let y=Math.ceil((y0-60)/10)*10;y<y1+60;y+=10){g.moveTo(0,oy-y*m);g.lineTo(W,oy-y*m);} g.stroke();
+  let ab=0,sum=0; for(let i=wahl;i>=0;i--){for(const a of datei.schichten[i].abschnitte) sum+=a.seg.length/4; if(sum>350000){ab=i+1;break;}}
+  ab=Math.min(ab,wahl); g.lineWidth=Math.max(.78*m,1); g.lineCap="round";
+  for(let i=ab;i<=wahl;i++) for(const a of datei.schichten[i].abschnitte){const s=a.seg; g.strokeStyle=farbeAb(i,a); g.beginPath(); let lx=NaN,ly=NaN; for(let k=0;k<s.length;k+=4){ if(s[k]!==lx||s[k+1]!==ly) g.moveTo(ox+s[k]*m,oy-s[k+1]*m); g.lineTo(ox+s[k+2]*m,oy-s[k+3]*m); lx=s[k+2];ly=s[k+3]; } g.stroke(); }
+  if(ziehen&&ziehen.weit){ g.strokeStyle=stil("--ink"); g.lineWidth=2; g.setLineDash([7,5]); g.strokeRect(Math.min(ziehen.x,ziehen.x2),Math.min(ziehen.y,ziehen.y2),Math.abs(ziehen.x2-ziehen.x),Math.abs(ziehen.y2-ziehen.y)); g.setLineDash([]); }
+}
+let geplant=false; const mal=()=>{ if(geplant||!datei) return; geplant=true; requestAnimationFrame(()=>{geplant=false; malStapel(); malOben();}); };
+const alleFarben=()=>[...plan.farben,...plan.wechsel.map(w=>w.farbe)], gradVon=f=>plan.grad[f]??datei.temp;
+/* gleiche Farbe = gleiches Filament = gleiche Temperatur */
+function gradFeld(farbe,titel){ const l=document.createElement("label"),e=document.createElement("input"); l.className="grad"; e.type="number"; e.min=180; e.max=260; e.step=5; e.value=Math.round(gradVon(farbe)); e.dataset.farbe=farbe; e.setAttribute("aria-label",`Düse in Grad: ${titel}`); l.append(e,"°C");
+  e.onchange=()=>{ const v=parseFloat(e.value), vor=plan.grad[farbe], alt=Math.round(gradVon(farbe)); if(Number.isFinite(v)){ const w=Math.round(Math.min(260,Math.max(180,v))); if(w===Math.round(datei.temp)) delete plan.grad[farbe]; else plan.grad[farbe]=w; }
+    const w=Math.round(gradVon(farbe)), zeig=()=>$("liste").querySelectorAll(`[data-farbe="${farbe}"]`).forEach(x=>x.value=Math.round(gradVon(farbe)));
+    if(w!==alt){ if(!sender) melde(""); else if(!imDruck(sender.drin===eins(farbe)&&!sender.imWechsel?`Die Düse geht jetzt auf ${w} °C.`:`Gemerkt: ${w} °C, sobald „${titel}“ gedruckt wird.`)){ if(vor===undefined) delete plan.grad[farbe]; else plan.grad[farbe]=vor; } } zeig(); };
+  ohneRad(e); return l; }
+/* Mausrad soll beim Scrollen keine Temperatur verstellen */
+function ohneRad(e){ e.addEventListener("wheel",()=>{ if(document.activeElement===e) e.blur(); },{passive:true}); }
+/* geänderte Temperatur an den laufenden Druck geben */
+function imDruck(text){ const neu=setzeEin(datei,plan,druckOpt); if(!pruefe(datei.zeilen,neu).gut){ melde("Die Gegenprobe ist fehlgeschlagen, die Temperatur bleibt wie sie war.","schlecht"); return false; } sender.neu=neu; sender.ruck?.(); melde(text,"gut"); return true; }
+$("bett").onchange=()=>{ const v=parseFloat($("bett").value), vor=plan.bett; if(Number.isFinite(v)) plan.bett=Math.round(Math.min(110,Math.max(20,v)));
+  if(plan.bett!==vor){ if(!sender) melde(""); else if(!imDruck(`Das Bett geht jetzt auf ${plan.bett} °C. Das dauert ein paar Minuten.`)) plan.bett=vor; } $("bett").value=plan.bett; };
+ohneRad($("bett"));
+const abHoehe=i=>i?datei.schichten[i-1].z:0;
+function zeige(){
+  if(!datei) return; const s=datei.schichten,c=s[wahl],schon=plan.wechsel.some(w=>w.index===wahl);
+  $("regler").value=wahl+1; $("runter").disabled=wahl===0; $("hoch").disabled=wahl===s.length-1;
+  const zeit=wahl&&s[wahl-1].zeit; $("info").innerHTML=`<strong>Schicht ${wahl+1} von ${s.length}</strong>${komma(abHoehe(wahl))} bis ${komma(c.z)} mm hoch${zeit?`, beginnt nach etwa ${dauer(zeit)} Druckzeit`:""}`;
+  const k=$("setzen"), viele=datei.teile.length>1, alle=viele?" für alles":""; k.disabled=wahl===0||schon;
+  k.textContent=wahl===0?(viele?"Schicht 1 richtet sich nach den Teilen":"Schicht 1 hat die Startfarbe"):schon?`Ab Schicht ${wahl+1} ist schon gesetzt`:`Ab Schicht ${wahl+1} neue Farbe${alle}`;
+  const l=$("liste"); l.textContent="";
+  const zeile=(farbe,titel,unter,setz,tasten=[],an=false)=>{const li=document.createElement("li"),f=document.createElement("input"),d=document.createElement("div"); f.type="color"; f.value=farbe; f.setAttribute("aria-label","Farbe: "+titel); const t0=plan.grad[farbe]; f.oninput=()=>{setz(f.value); if(alleFarben().filter(x=>x===f.value).length===1){ if(t0===undefined) delete plan.grad[f.value]; else plan.grad[f.value]=t0; } mal();}; f.onchange=zeige; d.textContent=titel; const sm=document.createElement("small"); sm.textContent=unter; d.append(sm); li.append(f,d);
+    const z=document.createElement("div"); z.className="zwei"; z.append(gradFeld(farbe,titel)); for(const [text,tu] of tasten){const b=document.createElement("button"); b.className="leise"; b.textContent=text; b.setAttribute("aria-label",`${titel}: ${text}`); b.onclick=tu; z.append(b);} li.append(z); li.classList.toggle("aktiv",an); l.append(li);};
+  const w0=plan.wechsel[0];
+  const mark=datei.teile.length>datei.echte;
+  if(viele) plan.ordnung.forEach((teil,r)=>{ const m=teil>=datei.echte,tasten=[]; if(r) tasten.push(["Zuerst",()=>{plan.ordnung.splice(r,1); plan.ordnung.unshift(teil); zeige();}]); if(m&&teil!==aktiv) tasten.push(["Markieren",()=>{aktiv=teil; zeige();}]); if(m) tasten.push(["Löschen",()=>loescheMarke(teil)]);
+    zeile(plan.farben[teil],m?datei.teile[teil]:mark&&datei.echte===1?"Alles andere":kurz(datei.teile[teil]),plan.wenig?(r?"kommt danach":"macht den Anfang"):r?"wird danach gedruckt":"wird in jeder Schicht zuerst gedruckt",v=>plan.farben[teil]=v,tasten,teil===aktiv); });
+  else zeile(plan.farben[0],"Startfarbe",w0?`Schicht 1 bis ${w0.index}`:"alle Schichten",v=>plan.farben[0]=v);
+  plan.wechsel.forEach((w,i)=>zeile(w.farbe,`Ab Schicht ${w.index+1}${alle}`,`ab ${komma(abHoehe(w.index))} mm`,v=>w.farbe=v,[["Löschen",()=>{geloescht=w; plan.wechsel.splice(i,1); zeige();}]]));
+  const ps=plane(datei,plan).pausen, stand=JSON.stringify(ps); if(altStand!==null&&stand!==altStand) melde(""); altStand=stand;
+  const weniger=viele&&!plan.wenig?plane(datei,{...plan,wenig:true}).pausen.length:ps.length; $("wenigFeld").hidden=!viele; $("wenig").checked=plan.wenig;
+  const orte=ps.slice(0,6).map(p=>p.mitten?`in Schicht ${p.schicht+1}`:`vor Schicht ${p.schicht+1}`).join(", ")+(ps.length>6?" und weitere":"");
+  const z1=ps.length&&ps[0].schicht?s[ps[0].schicht-1].zeit:0;
+  const erster=viele?plane(datei,plan).folge.find(f=>f.a.teil>=0):null;
+  $("summe").textContent=(erster&&ps.length?`Zum Start die Farbe von „${erster.a.teil>=datei.echte?datei.teile[erster.a.teil]:mark&&datei.echte===1?"Alles andere":kurz(datei.teile[erster.a.teil])}“ einlegen. `:"")+(ps.length?`Der Drucker hält ${ps.length===1?"einmal":ps.length+"-mal"} an: ${orte}.`+(z1?` Das erste Mal nach etwa ${dauer(z1)}.`:"")+(weniger<ps.length?` Mit „Möglichst wenige Wechsel“ wären es nur ${weniger}.`:"")+(ps.length>12?" Das sind viele Wechsel. Weniger werden es, wenn die Schrift nur ein bis zwei Schichten hoch ist.":""):viele?"Alle Teile haben dieselbe Farbe, der Drucker hält nicht an.":"Noch kein Farbwechsel gesetzt.");
+  $("bettFeld").hidden=!datei.bett; if(document.activeElement!==$("bett")) $("bett").value=plan.bett; $("zurueck").hidden=!geloescht; $("weitere").hidden=!mark; $("speichern").disabled=!ps.length; knopfDirekt(); mal();
+  if(sender){ for(const q of [$("setzen"),$("wenig"),$("andere"),$("weitere"),$("zurueck"),...$("liste").querySelectorAll("input[type=color],button")]) q.disabled=true; }
+  else for(const q of [$("wenig"),$("andere"),$("weitere"),$("zurueck")]) q.disabled=false;
+  for(const id of ["spuelen","putzen","duseAus"]) $(id).disabled=!!sender;
+}
+const dauer=t=>{const m=Math.max(1,Math.round(t/60)); return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`;};
+const waehle=i=>{wahl=Math.max(0,Math.min(datei.schichten.length-1,i)); zeige();};
+
+$("waehlen").onclick=$("andere").onclick=()=>$("eingabe").click();
+$("eingabe").onchange=e=>{laden(e.target.files[0]); e.target.value="";};
+addEventListener("dragover",e=>{e.preventDefault(); $("start").classList.add("drueber");});
+addEventListener("dragleave",()=>$("start").classList.remove("drueber"));
+addEventListener("drop",e=>{e.preventDefault(); $("start").classList.remove("drueber"); laden(e.dataTransfer.files[0]);});
+$("regler").oninput=e=>waehle(e.target.value-1); $("runter").onclick=()=>waehle(wahl-1); $("hoch").onclick=()=>waehle(wahl+1);
+const treffer=e=>{const r=$("stapel").getBoundingClientRect(),m=stapelMass; return Math.floor((m.basis-(e.clientY-r.top))/m.h);};
+$("stapel").onpointerdown=e=>{$("stapel").setPointerCapture(e.pointerId); waehle(treffer(e));};
+$("stapel").onpointermove=e=>{ if(e.buttons) waehle(treffer(e)); };
+$("setzen").onclick=()=>{ if(wahl===0||plan.wechsel.some(w=>w.index===wahl)) return; const benutzt=[...plan.farben,...plan.wechsel.map(w=>w.farbe)]; const fn=FARBEN.find(f=>!benutzt.includes(f))||"#888888"; if(!benutzt.includes(fn)) delete plan.grad[fn]; plan.wechsel.push({index:wahl,farbe:fn}); plan.wechsel.sort((a,b)=>a.index-b.index); geloescht=null; melde(""); zeige(); };
+$("zurueck").onclick=()=>{ if(geloescht&&!plan.wechsel.some(w=>w.index===geloescht.index)){plan.wechsel.push(geloescht); plan.wechsel.sort((a,b)=>a.index-b.index);} geloescht=null; zeige(); };
+/* Markieren im Bild */
+function neueMarke(){ const nr=datei.naechste=(datei.naechste||0)+1, t=datei.teile.push("Markierung "+nr)-1, benutzt=[...plan.farben,...plan.wechsel.map(w=>w.farbe)]; plan.farben[t]=["#f3f3ee","#1d1d1b",...FARBEN].find(f=>!benutzt.includes(f))||"#888888"; if(!benutzt.includes(plan.farben[t])) delete plan.grad[plan.farben[t]]; plan.ordnung.unshift(t); aktiv=t; return t; }
+function loescheMarke(t){ for(const c of datei.schichten) for(const a of c.abschnitte){ if(a.teil===t) a.teil=a.teil0; else if(a.teil>t) a.teil--; } datei.teile.splice(t,1); plan.farben.splice(t,1); plan.ordnung=plan.ordnung.filter(x=>x!==t).map(x=>x>t?x-1:x); aktiv=datei.teile.length>datei.echte?datei.teile.length-1:-1; baueBins(); tippe(TIPP); zeige(); }
+const TIPP="Buchstaben oder einzelne Stücke umfärben: im Bild anklicken oder mit gedrückter Maustaste umrahmen.";
+function tippe(s,schlecht){ $("tipp").textContent=s; $("tipp").classList.toggle("schlecht",!!schlecht); }
+function markiere(ids,umschalten){
+  const c=datei.schichten[wahl], gross=Math.max(...c.inseln.liste.filter(Boolean).map(f=>f.flaeche)), anzahl=c.inseln.liste.length-1;
+  if(!ids.length) return tippe("Hier liegt in dieser Schicht kein einzelnes Stück. Wähl links die Schicht, in der die Buchstaben gedruckt werden.",true);
+  if(anzahl===1) return tippe("Diese Schicht besteht nur aus einem zusammenhängenden Stück, da lässt sich nichts einzeln umfärben. Für bündige Schrift brauchst du zwei STL-Dateien in Cura.",true);
+  const teilVon=id=>c.abschnitte.find(a=>a.insel===id)?.teil; let t=aktiv<0?neueMarke():aktiv;
+  const weg=umschalten&&teilVon(ids[0])===t, orte=ids.flatMap(id=>durchSchichten(datei,wahl,id)); faerbe(datei,orte,weg?-1:t);
+  if(!datei.schichten.some(c=>c.abschnitte.some(a=>a.teil===t))) loescheMarke(t);
+  const hoehe=new Set(orte.map(o=>o[0])); baueBins(); zeige();
+  tippe(`${ids.length===1?"1 Stück":ids.length+" Stücke"} ${weg?"wieder zurückgesetzt":"umgefärbt"}, in Schicht ${Math.min(...hoehe)+1}${hoehe.size>1?" bis "+(Math.max(...hoehe)+1):""}. Noch mal anklicken macht es rückgängig.`);
+}
+const inMm=(px,py)=>[(px-obenMass.ox)/obenMass.m,(obenMass.oy-py)/obenMass.m];
+$("oben").onpointerdown=e=>{ if(sender) return tippe("Während des Drucks lässt sich nur die Temperatur ändern."); const r=$("oben").getBoundingClientRect(); ziehen={x:e.clientX-r.left,y:e.clientY-r.top,weit:false}; ziehen.x2=ziehen.x; ziehen.y2=ziehen.y; $("oben").setPointerCapture(e.pointerId); };
+$("oben").onpointermove=e=>{ if(!ziehen) return; const r=$("oben").getBoundingClientRect(); ziehen.x2=e.clientX-r.left; ziehen.y2=e.clientY-r.top; if(Math.hypot(ziehen.x2-ziehen.x,ziehen.y2-ziehen.y)>6) ziehen.weit=true; if(ziehen.weit) mal(); };
+$("oben").onpointercancel=()=>{ziehen=null; mal();};
+$("oben").onpointerup=()=>{ if(!ziehen) return; const q=ziehen; ziehen=null; const I=inseln(datei,wahl); baueBins();
+  if(q.weit){ const [ax,ay]=inMm(q.x,q.y),[bx,by]=inMm(q.x2,q.y2),l=Math.min(ax,bx),re=Math.max(ax,bx),u=Math.min(ay,by),o=Math.max(ay,by); markiere(I.liste.filter(f=>f&&f.box[0]>=l&&f.box[2]<=re&&f.box[1]>=u&&f.box[3]<=o).map(f=>f.id),false); }
+  else { const [x,y]=inMm(q.x,q.y); let id=0; for(let d=0;d<=1.2&&!id;d+=.2) for(let w=0;w<12&&!id;w++){const o=I.ort(x+d*Math.cos(w*.5236),y+d*Math.sin(w*.5236)); if(o>=0) id=I.marke[o];} markiere(id?[id]:[],true); }
+  mal(); };
+$("weitere").onclick=()=>{ neueMarke(); tippe("Jetzt die Stücke für die neue Farbe anklicken oder umrahmen."); zeige(); };
+$("wenig").onchange=e=>{plan.wenig=e.target.checked; zeige();};
+addEventListener("resize",mal); matchMedia("(prefers-color-scheme:dark)").addEventListener("change",mal);
+
+async function sichern(text,vorschlag){
+  if(window.showSaveFilePicker){ const h=await showSaveFilePicker({suggestedName:vorschlag,types:[{description:"G-Code",accept:{"text/plain":[".gcode"]}}]}); const w=await h.createWritable(); await w.write(text); await w.close(); return h.name; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"})); a.download=vorschlag; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); return vorschlag;
+}
+const grenze=(id,vor)=>{const e=$(id),v=parseFloat(e.value),r=Number.isFinite(v)?Math.min(+e.max,Math.max(+e.min,v)):vor; e.value=r; return r;};
+const optionen=()=>({spuelen:grenze("spuelen",40),putzen:grenze("putzen",20),duseAus:$("duseAus").checked});
+$("speichern").onclick=async()=>{ const b=$("speichern"); if(b.disabled) return; b.disabled=true;
+  try{
+    const o=optionen(), neu=setzeEin(datei,plan,o), p=pruefe(datei.zeilen,neu);
+    if(!p.gut){ melde("Die Gegenprobe ist fehlgeschlagen, deshalb wurde nichts gespeichert. Schick die Datei bitte an Claude.","schlecht"); return; }
+    const voll=neu.pausen.some(w=>!parkplatz(datei,w.schicht+1).frei), z=neu.pausen.length;
+    const n=await sichern(neu.zeilen.join("\n"),name.replace(/[^\w\-]+/g,"_")+"_Farbwechsel.gcode");
+    melde(`${n} ist gespeichert, mit ${z} Farbwechsel${z>1?"n":""}. Alle Druckbahnen sind unverändert.`+(voll?" Achtung: Der Druck reicht in alle Ecken, Spülreste können aufs Teil fallen. Fang sie mit der Pinzette ab.":""),voll?"":"gut");
+  }catch(e){ if(e.name!=="AbortError") melde("Speichern hat nicht geklappt: "+e.message,"schlecht"); }
+  finally{ b.disabled=!plane(datei,plan).pausen.length; } };
+$("test").onclick=async()=>{ try{ await sichern(kurztest(),"Kurztest_Weiter.gcode"); if(lage==="getrennt"||lage==="bereit") zeigeLage(lage,null,"Kurztest gespeichert. Auf den Stick, Bett frei machen, am Display starten."); }catch(e){} };
+
+/* ---------- Drucker über USB ---------- */
+const LAGEN={
+  ohne:["Weiter-Knopf geht in diesem Browser nicht","Öffne diese Datei mit Microsoft Edge oder Chrome, dann kannst du den Drucker verbinden.",null],
+  getrennt:["Drucker nicht verbunden","USB-Kabel dran und Cura geschlossen? Dann verbinden und COM3 auswählen.","Mit Drucker verbinden"],
+  bereit:["Drucker verbunden","Zum Drucken auf „Direkt über USB drucken“ klicken. Druckst du vom Stick, starte am Display und lass dieses Fenster offen.",null],
+  WARTET:["Farbwechsel {k} von {n}: Der Drucker wartet","Nimm dir Zeit. Wenn du da bist, heizt er die Düse wieder auf.","Düse aufheizen"],
+  HEIZT:["Düse heizt auf","Leg schon mal das neue Filament bereit.",null],
+  WECHSELN:["Jetzt Filament wechseln","Hebel drücken, altes raus, neues rein und von Hand nachschieben, bis die neue Farbe kommt. Die Düse ist heiß.","Filament ist drin, weiterdrucken"],
+  SPUELT:["Spült durch","Nimm danach den Rest mit der Pinzette von der Düse. Dann zieht er eine kurze Linie am Rand des Betts und druckt weiter.",null],
+  KUEHLT:["Düse kühlt ab","Das neue Material braucht weniger Hitze. Danach spült er noch kurz nach.",null],
+  DRUCKT:["Druckt weiter","Farbwechsel {k} von {n} ist erledigt.",null],
+  unklar:["Der Drucker wartet","Das Programm wurde erst später verbunden. Ist die Düse kalt, heizt der Knopf sie auf. Ist das neue Filament schon drin, druckt er weiter.","Weiter"],
+  TEST:["Kurztest: Der Drucker wartet","Drück den Knopf. Der Kopf muss dann nach rechts fahren.","Weiter"],
+  TESTGUT:["Kurztest bestanden","Dein Drucker wartet und läuft auf Knopfdruck weiter.",null]
+};
+Object.assign(LAGEN,{
+  START:["Druck startet","Bett und Düse heizen auf. Das dauert ein paar Minuten.",null],
+  LAEUFT:["Druckt","",null],
+  ANGEHALTEN:["Angehalten","Der Kopf ist 10 mm hochgefahren, die Düse bleibt heiß.","Weiterdrucken"],
+  FERTIG:["Druck fertig","Lass das Bett abkühlen, dann löst sich das Teil leichter.",null],
+  ABGEBROCHEN:["Druck abgebrochen","Heizung und Motoren sind aus.",null],
+  FEHLER:["Der Drucker hat gestoppt","",null]
+});
+const WARTEND=["WARTET","WECHSELN","unklar","TEST","ANGEHALTEN"];
+let sender=null, waerme="", abUhr=0, druckOpt=null;
+let lage="getrennt",port=null,schreiber=null,gesperrt=false,sperrUhr=0;
+function zeigeLage(l,d,zusatz){
+  const neu=l!==lage; lage=l; const [t,u,k]=LAGEN[l],e=s=>s.replace("{k}",d?.k??"?").replace("{n}",d?.n??"?");
+  $("lage").querySelector("strong").textContent=e(t); $("lage").querySelector("span").textContent=zusatz||e(u);
+  const b=$("weiter"); b.hidden=!k; b.textContent=k||""; b.disabled=false; gesperrt=false; clearTimeout(sperrUhr);
+  $("drucker").classList.toggle("wartet",WARTEND.includes(l)); $("naechste").style.background=d?.farbe||""; $("naechste").hidden=!d?.farbe;
+  $("test").hidden=!["getrennt","bereit","TESTGUT","ohne"].includes(l);
+  $("anhalten").hidden=!sender||!["LAEUFT","START","DRUCKT"].includes(l); $("abbrechen").hidden=!sender; $("abbrechen").textContent="Abbrechen"; $("balken").hidden=!sender; if(sender) fortschritt(); knopfDirekt();
+  document.title=(WARTEND.includes(l)?"● Drucker wartet, ":"")+"Farbwechsel Sidewinder X2";
+  if(neu&&(l==="WARTET"||l==="WECHSELN")) ton();
+}
+function ton(){ try{const a=new AudioContext(); [0,.22].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain(); o.frequency.value=i?880:660; g.gain.setValueAtTime(.15,a.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2); o.connect(g).connect(a.destination); o.start(a.currentTime+t); o.stop(a.currentTime+t+.21);}); setTimeout(()=>a.close(),900);}catch(e){} }
+function empfangen(z){
+  const w=/\bT:\s*([\d.]+)\s*\/\s*([\d.]+).*?\bB:\s*([\d.]+)\s*\/\s*([\d.]+)/.exec(z); if(w){ waerme=`Düse ${Math.round(w[1])} von ${Math.round(w[2])} °C, Bett ${Math.round(w[3])} von ${Math.round(w[4])} °C`; if(sender) fortschritt(); }
+  if(sender){ sender.empfangen(z); return; }
+  lageAus(z);
+}
+function lageAus(z){
+  const m=/FARBE (WARTET|HEIZT|WECHSELN|SPUELT|KUEHLT|DRUCKT|TESTGUT|TEST)(?: (\d+) (\d+) ([0-9A-F]{6}))?/.exec(z);
+  if(m){ zeigeLage(m[1],m[2]?{k:m[2],n:m[3],farbe:"#"+m[4]}:null); return; }
+  if(/busy: ?paused for user/i.test(z) && !WARTEND.includes(lage) && !gesperrt && lage==="bereit") zeigeLage("unklar");
+}
+async function verbinden(){
+  try{
+    port=await navigator.serial.requestPort(); await port.open({baudRate:115200}); schreiber=port.writable.getWriter(); zeigeLage("bereit");
+    const leser=port.readable.getReader(),dek=new TextDecoder(); let rest="";
+    try{ for(;;){const {value,done}=await leser.read(); if(done) break; rest+=dek.decode(value,{stream:true}); const t=rest.split(/\r?\n/); rest=t.pop(); t.forEach(empfangen);} }finally{ leser.releaseLock(); }
+    trennen("Verbindung beendet. Verbinde neu.");
+  }catch(e){ if(e.name==="NotFoundError"){ return; } trennen(/open/i.test(e.message)?"Der Anschluss ist belegt. Schließ Cura und versuch es noch mal.":"Verbindung abgebrochen. Prüf das USB-Kabel und verbinde neu."); }
+}
+/* Direkt drucken */
+function knopfDirekt(){ const b=$("direkt"); b.disabled=!datei||!!sender; b.textContent=sender?"Druck läuft":"Direkt über USB drucken"; }
+function fortschritt(){ if(!sender) return; const a=sender.gesamt?sender.fertig/sender.gesamt:0; $("balken").value=a;
+  if(lage==="LAEUFT"||lage==="START"||lage==="DRUCKT"||lage==="HEIZT"||lage==="KUEHLT"){ const s=sender.schicht, warm=lage==="HEIZT"||lage==="KUEHLT", n=datei.schichten.length; $("lage").querySelector("strong").textContent=warm?LAGEN[lage][0]:s?`Druckt Schicht ${s} von ${n}`:LAGEN.START[0]; $("lage").querySelector("span").textContent=(s&&!warm?`${Math.floor(a*100)} % gesendet. `:"")+waerme; } }
+$("direkt").onclick=async()=>{ if(!datei||sender) return; if(!("serial" in navigator)) return melde("Direkt drucken geht nur in Microsoft Edge oder Chrome. Öffne das Programm dort.","schlecht");
+  if(!schreiber){ verbinden(); return melde("Verbinde zuerst den Drucker (COM3). Danach noch mal auf „Direkt über USB drucken“."); }
+  const e=plane(datei,plan).folge.find(f=>f.a.teil>=0), viele=datei.teile.length>1, farbe=farbeAb(0,e?e.a:{teil:-1});
+  $("vorFilament").textContent=""; const q=document.createElement("i"); q.style.cssText=`display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:${farbe};vertical-align:-3px;margin-right:8px`; $("vorFilament").append(q,`Diese Farbe ist eingelegt: ${viele?kurz(datei.teile[e.a.teil]):"die Startfarbe"}, Düse ${Math.round(gradVon(farbe))} °C${datei.bett?`, Bett ${plan.bett} °C`:""}.`);
+  const k=[...$("vorStart").querySelectorAll("input")]; k.forEach(x=>{x.checked=false; x.onchange=()=>$("vorLos").disabled=!k.every(y=>y.checked);}); $("vorLos").disabled=true; $("vorStart").showModal(); };
+$("vorZurueck").onclick=()=>$("vorStart").close();
+$("vorLos").onclick=async()=>{ if($("vorLos").disabled||sender||!schreiber) return; $("vorLos").disabled=true; $("vorStart").close(); melde("");
+  const o=optionen(), neu=setzeEin(datei,plan,o), p=pruefe(datei.zeilen,neu); if(!p.gut) return melde("Die Gegenprobe ist fehlgeschlagen, deshalb startet der Druck nicht.","schlecht");
+  const enc=new TextEncoder(), w=schreiber; sender=new Sender(z=>w.write(enc.encode(z+"\n")),m=>LAGEN[m]?zeigeLage(m):(lageAus(m),/DRUCKT/.test(m)&&setTimeout(()=>{if(sender&&lage==="DRUCKT")zeigeLage("LAEUFT",null);},4000)));
+  druckOpt=o; zeige(); zeigeLage("START"); let wach=null, frei; const halte=async()=>{try{wach=await navigator.wakeLock?.request("screen");}catch(e){}}; halte(); const sicht=()=>document.visibilityState==="visible"&&halte(); document.addEventListener("visibilitychange",sicht); navigator.locks?.request("farbwechsel-druck",()=>new Promise(f=>frei=f));
+  let erg="fehler", text=""; const uhr=setInterval(()=>{ if(sender&&lage==="START"&&sender.schicht) zeigeLage("LAEUFT"); fortschritt(); },1000);
+  try{ erg=await sender.drucke(neu); text=sender.tot||""; }catch(e){ text=e.message; } finally{ clearInterval(uhr); document.removeEventListener("visibilitychange",sicht); wach?.release?.().catch(()=>{}); frei?.(); }
+  const verloren=!schreiber; sender=null; melde(""); tippe(TIPP); zeige(); if(verloren) return zeigeLage("getrennt",null,"Die Verbindung ist während des Drucks abgerissen. Schalte am Display die Heizung aus, der Druck lässt sich nicht fortsetzen.");
+  zeigeLage(erg==="fertig"?"FERTIG":erg==="abgebrochen"?"ABGEBROCHEN":"FEHLER",null,erg==="fehler"?`Meldung: ${text}. Schalte den Drucker aus und wieder ein.`:""); };
+$("anhalten").onclick=()=>{ if(!sender||sender.halt) return; sender.halt=true; $("anhalten").hidden=true; $("lage").querySelector("span").textContent="Hält gleich an …"; };
+$("abbrechen").onclick=async()=>{ if(!sender) return; const b=$("abbrechen"); if(b.textContent==="Abbrechen"){ b.textContent="Wirklich abbrechen?"; clearTimeout(abUhr); abUhr=setTimeout(()=>b.textContent="Abbrechen",5000); return; }
+  clearTimeout(abUhr); b.hidden=true; sender.stop=true; sender.weiter(); try{ await schreiber.write(new TextEncoder().encode("M108\n")); }catch(e){} $("lage").querySelector("strong").textContent="Bricht ab"; };
+async function trennen(t){ if(sender){ sender.stop=true; sender.tot="Verbindung verloren"; const f=sender.ok; sender.ok=null; f&&f(); sender.weiter(); } try{schreiber?.releaseLock();}catch(e){} try{await port?.close();}catch(e){} port=schreiber=null; zeigeLage("getrennt",null,t); }
+$("weiter").onclick=async()=>{ if(gesperrt) return; if(lage==="getrennt") return verbinden(); if(!schreiber||!WARTEND.includes(lage)) return;
+  gesperrt=true; $("weiter").disabled=true; $("weiter").textContent="Gesendet";
+  if(!sender) try{ await schreiber.write(new TextEncoder().encode("M108\n")); }catch(e){ return trennen("Senden hat nicht geklappt. Verbinde neu."); }
+  if(sender){ sender.weiter(); return; }
+  const l=lage; sperrUhr=setTimeout(()=>{ if(lage===l){ if(l==="unklar") zeigeLage("bereit"); else { gesperrt=false; $("weiter").disabled=false; $("weiter").textContent=LAGEN[l][2]; $("lage").querySelector("span").textContent="Der Drucker hat nicht reagiert. Drück noch mal."; } } },10000);
+};
+addEventListener("beforeunload",e=>{ if(sender||WARTEND.includes(lage)) e.preventDefault(); });
+zeigeLage("serial" in navigator?"getrennt":"ohne"); if(lage==="getrennt") zeigeLage("getrennt");
+})();
+</script>
+</body>
+</html>
