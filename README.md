@@ -11,7 +11,7 @@ Statische Website (HTML, CSS und etwas JavaScript, kein Baukasten), läuft koste
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Startseite |
-| `farbwechsel/index.html` | Farbwechsel-Tool für den 3D-Druck (Kopie von `Farbwechsel.html` aus dem Repo `3d_druck-farbwechsel_asx2`), erreichbar unter drd.tools/farbwechsel |
+| `farbwechsel/index.html` | Farbwechsel-Tool, kompakte Fassung. Nicht hier bearbeiten: Quelle ist `Farbwechsel.html` im privaten Repo `3d_druck-farbwechsel_asx2`, dort mit `npm run web` bauen |
 | `impressum.html` | Impressum (aktuell Musterangaben – Testseite) |
 | `style.css` | Design (immer schwarz mit weißer Schrift) |
 | `script.js` | Menü und Kontaktformular (öffnet nur ein E-Mail-Programm) |
